@@ -1,0 +1,14 @@
+[
+  {
+    "file": "docs/screenshots/desktop-home-webgl.png",
+    "note": "1440x900, /?intro=0&webgl=force (SwiftShader), after 7.5 s"
+  },
+  {
+    "file": "docs/screenshots/mobile-home-webgl.png",
+    "note": "390x844, /?intro=0&webgl=force (SwiftShader), after 7.5 s"
+  },
+  {
+    "file": "docs/screenshots/desktop-about-webgl.png",
+    "note": "1440x900, /about?intro=0&webgl=force (SwiftShader), after 7.5 s"
+  }
+]

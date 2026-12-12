@@ -1,0 +1,118 @@
+[
+  {
+    "file": "docs/screenshots/desktop-home.png",
+    "note": "desktop 1440x900, /?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/desktop-about.png",
+    "note": "desktop 1440x900, /about?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/desktop-solutions.png",
+    "note": "desktop 1440x900, /solutions?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/desktop-industries.png",
+    "note": "desktop 1440x900, /industries?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/desktop-leadership.png",
+    "note": "desktop 1440x900, /leadership?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/desktop-contact.png",
+    "note": "desktop 1440x900, /contact?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/desktop-404.png",
+    "note": "desktop 1440x900, /this-page-does-not-exist?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/mobile-home.png",
+    "note": "mobile 390x844, /?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/mobile-about.png",
+    "note": "mobile 390x844, /about?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/mobile-solutions.png",
+    "note": "mobile 390x844, /solutions?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/mobile-industries.png",
+    "note": "mobile 390x844, /industries?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/mobile-leadership.png",
+    "note": "mobile 390x844, /leadership?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/mobile-contact.png",
+    "note": "mobile 390x844, /contact?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/mobile-404.png",
+    "note": "mobile 390x844, /this-page-does-not-exist?intro=0, static stage"
+  },
+  {
+    "file": "docs/screenshots/desktop-home-webgl.png",
+    "note": "1440x900, /?intro=0&webgl=force (SwiftShader), after 7.5 s"
+  },
+  {
+    "file": "docs/screenshots/mobile-home-webgl.png",
+    "note": "390x844, /?intro=0&webgl=force (SwiftShader), after 7.5 s"
+  },
+  {
+    "file": "docs/screenshots/desktop-about-webgl.png",
+    "note": "1440x900, /about?intro=0&webgl=force (SwiftShader), after 7.5 s"
+  },
+  {
+    "file": "docs/screenshots/startup-desktop-300.png",
+    "note": "desktop, /?intro=1&webgl=force, requested 300 ms, captured at 379 ms after navigation start (attempt 1)"
+  },
+  {
+    "file": "docs/screenshots/startup-desktop-900.png",
+    "note": "desktop, /?intro=1&webgl=force, requested 900 ms, captured at 907 ms after navigation start (attempt 1)"
+  },
+  {
+    "file": "docs/screenshots/startup-desktop-1600.png",
+    "note": "desktop, /?intro=1&webgl=force, requested 1600 ms, captured at 1995 ms after navigation start (attempt 3)"
+  },
+  {
+    "file": "docs/screenshots/startup-mobile-900.png",
+    "note": "mobile, /?intro=1&webgl=force, requested 900 ms, captured at 908 ms after navigation start (attempt 1)"
+  },
+  {
+    "file": "docs/screenshots/startup-desktop-1600-static.png",
+    "note": "desktop, /?intro=1, requested 1600 ms, captured at 1606 ms after navigation start (attempt 1)"
+  },
+  {
+    "file": "docs/screenshots/retest/def-02-solutions-320-overflow.png",
+    "note": "DEF-02: 320x800 /solutions (outlined: #solution-button-cctv)"
+  },
+  {
+    "file": "docs/screenshots/retest/def-03-industries-h2-1024.png",
+    "note": "DEF-03: 1024x768 /industries (outlined: #infrastructure h2)"
+  },
+  {
+    "file": "docs/screenshots/retest/def-04-home-leadership-title-1440.png",
+    "note": "DEF-04: 1440x900 / (outlined: #leadership-title)"
+  },
+  {
+    "file": "docs/screenshots/retest/def-05-about-h1-1920.png",
+    "note": "DEF-05: 1920x1080 /about (outlined: #page-title)"
+  },
+  {
+    "file": "docs/screenshots/retest/def-05-about-company-h2-1024.png",
+    "note": "DEF-05: 1024x768 /about (outlined: #about-company)"
+  },
+  {
+    "file": "docs/screenshots/retest/def-06-home-landscape-667x375.png",
+    "note": "DEF-06: 667x375 /"
+  },
+  {
+    "file": "docs/screenshots/retest/def-07-deeplink-solutions-iot.png",
+    "note": "DEF-07: 1440x900 /solutions#iot"
+  }
+]

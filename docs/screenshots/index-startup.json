@@ -1,0 +1,22 @@
+[
+  {
+    "file": "docs/screenshots/startup-desktop-300.png",
+    "note": "desktop, /?intro=1&webgl=force, requested 300 ms, captured at 368 ms after navigation start (attempt 1)"
+  },
+  {
+    "file": "docs/screenshots/startup-desktop-900.png",
+    "note": "desktop, /?intro=1&webgl=force, requested 900 ms, captured at 918 ms after navigation start (attempt 1)"
+  },
+  {
+    "file": "docs/screenshots/startup-desktop-1600.png",
+    "note": "desktop, /?intro=1&webgl=force, requested 1600 ms, captured at 1907 ms after navigation start (attempt 4)"
+  },
+  {
+    "file": "docs/screenshots/startup-mobile-900.png",
+    "note": "mobile, /?intro=1&webgl=force, requested 900 ms, captured at 939 ms after navigation start (attempt 1)"
+  },
+  {
+    "file": "docs/screenshots/startup-desktop-1600-static.png",
+    "note": "desktop, /?intro=1, requested 1600 ms, captured at 1609 ms after navigation start (attempt 1)"
+  }
+]

@@ -1,0 +1,102 @@
+/*
+ * InnoVigil design tokens — single source of truth.
+ * Tailwind v4 reads @theme variables and generates utilities
+ * (bg-charcoal, text-fog, font-display, text-display-xl, ...).
+ * The same values are mirrored for three.js in src/design/tokens.js.
+ */
+@theme {
+  /* Colour */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-charcoal: #232421;
+  --color-ink-800: #1e1f1c;
+  --color-ink-900: #191a18;
+  --color-ink-950: #111210;
+  --color-graphite: #2e2f2b;
+  /* Tertiary text. Themed: this value is for dark surfaces (≥ 4.7:1 on
+     charcoal); [data-theme='light'] swaps in a darker grey (≥ 5:1 on paper). */
+  --color-steel: #8f908b;
+  --color-fog: #a5a5a0;
+  --color-mist: #d9d9d4;
+  --color-paper: #f5f5f2;
+  --color-paper-200: #ecece7;
+  --color-signal: #e50920;
+  --color-signal-strong: #d1061c; /* filled buttons: paper text ≥ 5:1 */
+  --color-signal-deep: #b8061a;
+  --color-gold: #cba44d;
+  --color-brand-navy: #13306f;
+
+  /* Hairlines */
+  --color-line: rgb(245 245 242 / 0.12);
+  --color-line-strong: rgb(245 245 242 / 0.22);
+  --color-line-ink: rgb(17 18 16 / 0.12);
+  --color-line-ink-strong: rgb(17 18 16 / 0.24);
+
+  /* Typefaces */
+  --font-*: initial;
+  --font-display:
+    "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Fluid display scale (320px → 1920px) */
+  --text-display-2xl: clamp(3rem, 0.9rem + 10.2vw, 13.5rem);
+  --text-display-2xl--line-height: 0.88;
+  --text-display-xl: clamp(2.6rem, 1.1rem + 6.4vw, 9.25rem);
+  --text-display-xl--line-height: 0.9;
+  --text-display-lg: clamp(2.25rem, 1.05rem + 4.6vw, 6.75rem);
+  --text-display-lg--line-height: 0.92;
+  --text-display-md: clamp(1.85rem, 1.05rem + 2.9vw, 4.4rem);
+  --text-display-md--line-height: 0.96;
+  --text-display-sm: clamp(1.4rem, 1.05rem + 1.35vw, 2.4rem);
+  --text-display-sm--line-height: 1.02;
+  --text-lede: clamp(1.125rem, 1rem + 0.55vw, 1.5rem);
+  --text-lede--line-height: 1.45;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.6;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.4;
+  --text-label-lg: 0.8125rem;
+  --text-label-lg--line-height: 1.4;
+
+  /* Tracking */
+  --tracking-display: -0.018em;
+  --tracking-tight: -0.01em;
+  --tracking-label: 0.14em;
+  --tracking-nav: 0.08em;
+
+  /* Layout */
+  --spacing-gutter: clamp(1.25rem, 0.8rem + 2.2vw, 4rem);
+  --spacing-section: clamp(6rem, 3.5rem + 9vw, 13rem);
+  --spacing-header: 4.75rem;
+  --container-site: 1680px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Breakpoints (mobile-first) */
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+}
+
+/*
+ * Accessible red for small text and hover states (text-signal-ui).
+ * `inline` makes the utility read var(--signal-text) at the element, so it
+ * follows the section theme (see index.css).
+ */
+@theme inline {
+  --color-signal-ui: var(--signal-text);
+}

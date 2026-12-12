@@ -1,0 +1,107 @@
+# InnoVigil Technologies — website
+
+Corporate website for InnoVigil Technologies Private Limited (electronic security, surveillance and system integration, Mumbai).
+
+React 19 (JavaScript/JSX) · Vite 8 · Tailwind CSS 4 · React Router 7 · GSAP + ScrollTrigger · Lenis · three.js / React Three Fiber / Drei · Playwright · Vitest. No backend.
+
+> Content status: the company profile is a draft. Everything that needs client approval before publication is listed in [docs/PUBLICATION_CHECKLIST.md](docs/PUBLICATION_CHECKLIST.md) and `src/content/publication.js`.
+
+## Requirements
+
+- Node.js 22.12 or later (tested on 22.16).
+- For end-to-end tests: Playwright's Chromium (`npx playwright install chromium`).
+
+## Run locally
+
+```powershell
+npm install
+npm run dev            # http://localhost:5173
+```
+
+Useful URL switches (development and production):
+
+| Query | Effect |
+| --- | --- |
+| `?intro=1` / `?intro=0` | Force or skip the startup sequence (it otherwise plays once per browser session). |
+| `?webgl=off` | Force the static (no-WebGL) stage. |
+| `?webgl=force` | Allow the WebGL stage on software renderers (SwiftShader), which normally get the static stage. |
+
+## Build and preview
+
+```powershell
+npm run build          # outputs dist/
+npm run preview        # http://localhost:4173 (serves dist/)
+```
+
+## Quality checks
+
+```powershell
+npm run lint                                  # ESLint
+npm test                                      # Vitest unit tests (content rules, brand geometry, binary decoder)
+npm run build; npm run test:e2e               # Playwright (starts/reuses the preview server on :4173)
+npx playwright test --project=webgl --no-deps # WebGL-only specs on their own
+npm run test:perf                             # FCP / LCP / CLS / bytes, needs `npm run preview` running
+npm run screenshots                           # docs/screenshots/, needs `npm run preview` running
+```
+
+Results of the last run are in [docs/QA_REPORT.md](docs/QA_REPORT.md).
+
+## Configuration
+
+Copy `.env.example` to `.env.local` and rebuild.
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SITE_URL` | Production origin. Enables canonical URLs, `og:url`, absolute `og:image` and the JSON-LD `url`. |
+| `VITE_ENQUIRY_ENDPOINT` | HTTPS endpoint that receives the enquiry form as a JSON `POST`. While unset, the form stays visibly disabled and says so. |
+
+Other switches live in code so that they are reviewed with the content:
+
+- `src/content/publication.js` → `flags.showRegistrationParticulars` (CIN and incorporation date; also requires `company.registration.verified`), `flags.portraitTreatment` (`'mono'` or `'colour'`).
+- `src/brand/config.js` → `useRedesign: false` reverts every logo placement to the original supplied logo.
+
+## Asset scripts
+
+| Command | Output |
+| --- | --- |
+| `npm run images` | Founder portrait derivatives (AVIF/WebP, 480/800/1200) in `public/images/leadership/` from `references/`. |
+| `npm run brand` | Logo SVGs, favicon, app icons and OG image from `src/brand/emblem.js`. |
+| `npm run render:fallback` | Static stills of the supplied 3D camera for the no-WebGL fallback (`public/images/camera-fallback*.webp`). |
+
+Original client files in `references/` are never modified.
+
+## Deploy
+
+The site is a static single-page app: upload `dist/` to any static host or CDN. Two server rules are needed:
+
+1. **SPA fallback:** unknown paths must serve `/index.html` with status 200, so that `/leadership` or `/solutions#iot` work on a direct visit.
+2. **Caching:** files in `/assets/` are content-hashed; cache them for a year (`immutable`). Do not cache `index.html` long-term.
+
+Ready-made configuration:
+
+- **Netlify / Cloudflare Pages:** `public/_redirects` (copied into `dist/`).
+- **Vercel:** `vercel.json`.
+- **Nginx:**
+
+  ```nginx
+  location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }
+  location / { try_files $uri $uri/ /index.html; }
+  ```
+
+- **Apache:** enable `mod_rewrite` and add `FallbackResource /index.html` to the virtual host or `.htaccess`.
+
+Enable gzip or Brotli on the host (the WebGL chunk is about 1.07 MB raw, 288 KB gzip, 237 KB Brotli). Before going live, set `VITE_SITE_URL`, add `sitemap.xml` and reference it from `public/robots.txt`, and complete the publication checklist.
+
+## Project map
+
+| Path | Contents |
+| --- | --- |
+| `src/content/` | All business copy and data (single source of truth). |
+| `src/pages/` | Six routes plus the 404 page, lazily loaded except Home. |
+| `src/components/` | Layout (header, menu, footer), motion primitives (BinaryReveal, reveals, cursor, Lenis, route transitions), UI pieces, the startup sequence. |
+| `src/three/` | The shared WebGL stage: orbs, CCTV camera rig, 3D emblem, static fallback. |
+| `src/brand/` | Emblem and wordmark geometry shared by SVG and three.js. |
+| `src/styles/` | Design tokens (`tokens.css`) and global styles. |
+| `docs/` | Architecture, brand, model notes, publication checklist, QA report, screenshots. |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the runtime design, [docs/BRAND.md](docs/BRAND.md) for the identity and [docs/MODEL_NOTES.md](docs/MODEL_NOTES.md) for the 3D model.

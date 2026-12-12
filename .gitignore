@@ -1,0 +1,26 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+
+# Research scratch (frames extracted from the reference recording, specimens)
+.research
+
+# Playwright
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.log
+
+# Large third-party reference recording (kept locally, not needed to build)
+references/*.mp4

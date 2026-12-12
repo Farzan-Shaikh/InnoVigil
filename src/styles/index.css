@@ -1,0 +1,330 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Self-hosted OFL fonts (Fontsource). Archivo includes the width axis. */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+@custom-variant pointer-fine (@media (hover: hover) and (pointer: fine));
+@custom-variant motion-ok (@media (prefers-reduced-motion: no-preference));
+/* Phones in landscape: very little height, so stacked heroes are re-composed. */
+@custom-variant short (@media (max-height: 500px) and (orientation: landscape) and (max-width: 1023.98px));
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --header-h: var(--spacing-header);
+    --page-bg: var(--color-charcoal);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html {
+    background: var(--page-bg);
+    scrollbar-gutter: stable;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background: var(--page-bg);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-variation-settings: 'wdth' 100;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-paper);
+  }
+
+  img,
+  svg,
+  canvas,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-weight: inherit;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Display typography: Archivo with the width axis, uppercase, tight. */
+  .type-display {
+    font-family: var(--font-display);
+    font-weight: 520;
+    font-variation-settings: 'wdth' 104;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-display);
+    font-kerning: normal;
+    /* Safety net: a single word wider than its column breaks instead of overflowing. */
+    overflow-wrap: break-word;
+  }
+  @media (max-width: 47.99rem) {
+    .type-display {
+      font-variation-settings: 'wdth' 97;
+      letter-spacing: -0.012em;
+    }
+  }
+
+  .type-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  .type-nav {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 560;
+    letter-spacing: var(--tracking-nav);
+    text-transform: uppercase;
+    font-variation-settings: 'wdth' 104;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: var(--container-site);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  /* Frosted light surface: orbs remain visible as soft graphite shapes behind it. */
+  .surface-light {
+    color: var(--color-ink-950);
+    background: rgb(245 245 242 / 0.9);
+    -webkit-backdrop-filter: blur(42px) saturate(0.6);
+    backdrop-filter: blur(42px) saturate(0.6);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .surface-light {
+      background: var(--color-paper);
+    }
+  }
+
+  .surface-ink {
+    background: var(--color-ink-900);
+  }
+
+  /* Swiss column guides, drawn as hairlines behind content. */
+  .grid-guides {
+    position: relative;
+  }
+  .grid-guides::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    margin-inline: auto;
+    max-width: var(--container-site);
+    left: 0;
+    right: 0;
+    padding-inline: var(--spacing-gutter);
+    background-clip: content-box;
+    --guide: var(--color-line);
+    background-image: linear-gradient(to right, var(--guide) 1px, transparent 1px),
+      linear-gradient(to left, var(--guide) 1px, transparent 1px),
+      linear-gradient(to right, transparent calc(50% - 0.5px), var(--guide) calc(50% - 0.5px), var(--guide) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+    z-index: 0;
+  }
+  [data-theme='light'].grid-guides::before,
+  [data-theme='light'] .grid-guides::before {
+    --guide: var(--color-line-ink);
+  }
+  .grid-guides > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: 1rem;
+    z-index: 200;
+    transform: translateY(-200%);
+    background: var(--color-signal-strong);
+    color: var(--color-paper);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .skip-link:focus-visible {
+    transform: none;
+  }
+}
+
+/*
+ * Accessible small text on themed surfaces (WCAG 1.4.3, 4.5:1 for 11–13 px).
+ * Steel is lighter on dark surfaces and darker on light ones. Industrial red
+ * keeps #E50920 for large type and graphics; small red labels use a tint that
+ * passes on dark (#FF4D57, ≥ 4.8:1) and the deep red on light (#B8061A, ≥ 5:1).
+ * Unlayered so it wins over the utilities layer.
+ */
+:root {
+  --signal-text: #ff4d57;
+}
+[data-theme='light'] {
+  --color-steel: #5a5b56;
+  --signal-text: var(--color-signal-deep);
+}
+.type-label.text-signal,
+.type-label .text-signal,
+.type-nav.text-signal {
+  color: var(--signal-text);
+}
+
+/* Static stage (no WebGL): drop the costly frosted blur on weak devices. */
+html[data-stage-mode='static'] .surface-light {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(245 245 242 / 0.97);
+}
+
+/* Startup sequence: page content is laid out (no shift) but hidden until hand-over. */
+html[data-intro='playing'] #main,
+html[data-intro='playing'] footer {
+  opacity: 0;
+}
+#main,
+footer {
+  transition: opacity 0.9s var(--ease-out-expo);
+}
+
+@keyframes iv-rec {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.15;
+  }
+}
+.iv-rec {
+  animation: iv-rec 1.6s steps(1, end) infinite;
+}
+
+@keyframes iv-scroll-line {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.iv-scroll-line {
+  animation: iv-scroll-line 2.4s var(--ease-in-out-quart) infinite;
+}
+
+@keyframes iv-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.iv-fade-in {
+  animation: iv-fade-in 0.6s var(--ease-out-expo) both;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

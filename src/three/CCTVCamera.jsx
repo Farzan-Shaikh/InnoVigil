@@ -162,7 +162,7 @@ export default function CCTVCamera({ gltf, isMobile, reduced }) {
   return (
     <>
       <directionalLight ref={keyLight} intensity={0} color="#f3efe8" />
-      <pointLight ref={accent} intensity={0} decay={1.4} color={colors.signal} />
+      <pointLight ref={accent} intensity={0} decay={1.4} color={colors.blue500} />
       <group ref={rig} visible={false}>
         <group ref={orient}>
           <primitive object={model} />

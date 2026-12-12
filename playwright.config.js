@@ -59,10 +59,14 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, launchOptions: { args: SWIFTSHADER_ARGS } },
     },
   ],
-  webServer: {
-    command: 'npx vite preview --port 4173 --strictPort',
-    port: 4173,
-    reuseExistingServer: true,
-    timeout: 60_000,
-  },
+  // With QA_BASE_URL set (e.g. a per-agent preview on another port) the caller
+  // runs its own server, so Playwright does not start one on :4173.
+  webServer: process.env.QA_BASE_URL
+    ? undefined
+    : {
+        command: 'npx vite preview --port 4173 --strictPort',
+        port: 4173,
+        reuseExistingServer: true,
+        timeout: 60_000,
+      },
 });

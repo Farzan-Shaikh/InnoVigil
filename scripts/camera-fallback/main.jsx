@@ -47,7 +47,7 @@ function App() {
       <StudioEnvironment resolution={256} />
       <ambientLight intensity={0.12} />
       <directionalLight position={[-2.5, 3.5, 5]} intensity={3.2} color="#f3efe8" />
-      <pointLight position={[0.3, -1.35, -0.9]} intensity={2.2} distance={3.2} decay={1.4} color={colors.signal} />
+      <pointLight position={[0.3, -1.35, -0.9]} intensity={2.2} distance={3.2} decay={1.4} color={colors.blue500} />
       <Suspense fallback={null}>
         <Model />
       </Suspense>

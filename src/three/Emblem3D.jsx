@@ -107,8 +107,8 @@ export default function Emblem3D({ reduced }) {
         emissiveIntensity: 0.08,
       }),
       lens: new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(colors.signal),
-        emissive: new THREE.Color(colors.signal),
+        color: new THREE.Color(colors.gold500),
+        emissive: new THREE.Color(colors.gold500),
         emissiveIntensity: 0.55,
         roughness: 0.12,
         metalness: 0.1,

@@ -1,20 +1,46 @@
-// JavaScript mirror of src/styles/tokens.css for three.js materials and GSAP.
-// Keep the two files in sync.
+// JavaScript mirror of src/styles/tokens.css for three.js materials, shaders and GSAP.
+// Keep the two files in sync (src/design/tokens.test.js checks the shared values).
 
 export const colors = {
-  charcoal: '#232421',
-  ink800: '#1e1f1c',
-  ink900: '#191a18',
-  ink950: '#111210',
-  graphite: '#2e2f2b',
-  steel: '#8f908b', // dark surfaces; light surfaces use #5a5b56 (see index.css)
-  fog: '#a5a5a0',
-  paper: '#f5f5f2',
-  signal: '#e50920',
-  signalStrong: '#d1061c',
-  signalDeep: '#b8061a',
-  gold: '#cba44d',
-  brandNavy: '#13306f',
+  // Surfaces
+  navy975: '#040e1f',
+  navy950: '#06152e', // page background
+  navy900: '#091f3e',
+  navy800: '#0d2a52',
+  navy700: '#10376b', // corporate blue (logo shield)
+  // Blues
+  blue600: '#0a65b0',
+  blue500: '#0875c9', // royal blue
+  blue300: '#6bb3ee',
+  // Golds
+  gold700: '#8a6a1c',
+  gold600: '#b8892a',
+  gold500: '#d4a437', // metallic gold
+  gold300: '#e5c77d', // champagne
+  // Neutrals
+  paper: '#f7f8fc',
+  ink: '#101b2e',
+  slate300: '#a7b4c7',
+  slate400: '#8c9db5',
+  slate600: '#55667f',
+  danger: '#c2312c',
+};
+
+/** 3D material palette (linear-space conversion happens in three.js). */
+export const materials = {
+  // CCTV camera (runtime treatment of the supplied GLB, see src/three/cameraModel.js)
+  cameraHousing: '#163a6b', // deep metallic blue sun hood and wall plate
+  cameraBody: '#b9c0ca', // brushed titanium body and arm
+  cameraBezel: '#0a0f18', // dark optical bezel
+  cameraStatus: '#e5c77d', // restrained gold status light
+  // Orbs
+  orbBase: '#0c1e3a',
+  orbRim: '#5b86bf',
+  // 3D emblem
+  enamel: '#10376b',
+  enamelDeep: '#0a2350',
+  gold: '#d4a437',
+  silver: '#dfe3ea',
 };
 
 export const motion = {
@@ -34,12 +60,4 @@ export const motion = {
     stagger: 28, // ms between characters settling
     scramble: 420, // ms of pure scrambling before the first character settles
   },
-};
-
-export const breakpoints = {
-  sm: 640,
-  md: 768,
-  lg: 1024,
-  xl: 1280,
-  '2xl': 1536,
 };

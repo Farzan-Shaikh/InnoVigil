@@ -3,8 +3,6 @@
 
 /* Self-hosted OFL fonts (Fontsource). Archivo includes the width axis. */
 @import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource/ibm-plex-mono/latin-400.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
 
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 @custom-variant pointer-fine (@media (hover: hover) and (pointer: fine));
@@ -16,7 +14,7 @@
   :root {
     color-scheme: dark;
     --header-h: var(--spacing-header);
-    --page-bg: var(--color-charcoal);
+    --page-bg: var(--color-navy-950);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -53,8 +51,8 @@
   }
 
   ::selection {
-    background: var(--color-signal);
-    color: var(--color-paper);
+    background: var(--color-gold-500);
+    color: var(--color-navy-950);
   }
 
   img,
@@ -92,7 +90,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-signal);
+    outline: 2px solid var(--theme-focus);
     outline-offset: 3px;
   }
 
@@ -108,8 +106,44 @@
   }
 }
 
+/*
+ * Section themes. Dark is the default; [data-theme='light'] marks off-white
+ * sections. `color-scheme` matters for native controls: a <select> popup,
+ * date pickers and scrollbars are drawn by the browser from the element's
+ * color-scheme, not from its CSS background. With the whole document on
+ * `dark`, desktop Chromium drew the enquiry form's option list dark behind
+ * dark option text (the Phase-1 dropdown bug). Light sections now declare
+ * `light`, so the browser draws light popups there.
+ * Unlayered so it wins over the utilities layer.
+ */
+:root {
+  --theme-muted: var(--color-slate-400);
+  --theme-accent: var(--color-gold-500);
+  --theme-link: var(--color-blue-300);
+  --theme-focus: var(--color-gold-300);
+  /* Phase-1 alias, removed after migration. */
+  --signal-text: var(--color-gold-500);
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --theme-muted: var(--color-slate-600);
+  --theme-accent: var(--color-navy-700);
+  --theme-link: var(--color-blue-600);
+  --theme-focus: var(--color-blue-600);
+  --color-steel: var(--color-slate-600);
+  --signal-text: var(--color-navy-700);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+.type-label.text-signal,
+.type-label .text-signal,
+.type-nav.text-signal {
+  color: var(--signal-text);
+}
+
 @layer components {
-  /* Display typography: Archivo with the width axis, uppercase, tight. */
+  /* Display typography: Archivo with the width axis, uppercase, tight. Page h1s only. */
   .type-display {
     font-family: var(--font-display);
     font-weight: 520;
@@ -117,14 +151,36 @@
     text-transform: uppercase;
     letter-spacing: var(--tracking-display);
     font-kerning: normal;
-    /* Safety net: a single word wider than its column breaks instead of overflowing. */
-    overflow-wrap: break-word;
+    /* Words never break inside: sizes are chosen so the longest word fits. */
+    overflow-wrap: normal;
+    hyphens: manual;
   }
   @media (max-width: 47.99rem) {
     .type-display {
       font-variation-settings: 'wdth' 97;
       letter-spacing: -0.012em;
     }
+  }
+
+  /* Section headings: sentence case, editorial, balanced line breaks. */
+  .type-heading {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-variation-settings: 'wdth' 100;
+    letter-spacing: var(--tracking-heading);
+    font-kerning: normal;
+    overflow-wrap: normal;
+    hyphens: manual;
+    text-wrap: balance;
+  }
+
+  /* Small headings for groups and form sections (sentence case, not mono). */
+  .type-kicker {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
 
   .type-label {
@@ -138,7 +194,7 @@
 
   .type-nav {
     font-family: var(--font-display);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 560;
     letter-spacing: var(--tracking-nav);
     text-transform: uppercase;
@@ -152,12 +208,12 @@
     padding-inline: var(--spacing-gutter);
   }
 
-  /* Frosted light surface: orbs remain visible as soft graphite shapes behind it. */
+  /* Frosted off-white surface: the navy orbs remain visible as soft shapes behind it. */
   .surface-light {
-    color: var(--color-ink-950);
-    background: rgb(245 245 242 / 0.9);
-    -webkit-backdrop-filter: blur(42px) saturate(0.6);
-    backdrop-filter: blur(42px) saturate(0.6);
+    color: var(--color-ink);
+    background: rgb(247 248 252 / 0.93);
+    -webkit-backdrop-filter: blur(42px) saturate(0.7);
+    backdrop-filter: blur(42px) saturate(0.7);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .surface-light {
@@ -165,38 +221,9 @@
     }
   }
 
+  /* Opaque dark band, a step lighter than the page. */
   .surface-ink {
-    background: var(--color-ink-900);
-  }
-
-  /* Swiss column guides, drawn as hairlines behind content. */
-  .grid-guides {
-    position: relative;
-  }
-  .grid-guides::before {
-    content: '';
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    margin-inline: auto;
-    max-width: var(--container-site);
-    left: 0;
-    right: 0;
-    padding-inline: var(--spacing-gutter);
-    background-clip: content-box;
-    --guide: var(--color-line);
-    background-image: linear-gradient(to right, var(--guide) 1px, transparent 1px),
-      linear-gradient(to left, var(--guide) 1px, transparent 1px),
-      linear-gradient(to right, transparent calc(50% - 0.5px), var(--guide) calc(50% - 0.5px), var(--guide) calc(50% + 0.5px), transparent calc(50% + 0.5px));
-    z-index: 0;
-  }
-  [data-theme='light'].grid-guides::before,
-  [data-theme='light'] .grid-guides::before {
-    --guide: var(--color-line-ink);
-  }
-  .grid-guides > * {
-    position: relative;
-    z-index: 1;
+    background: var(--color-navy-900);
   }
 
   .sr-only {
@@ -217,44 +244,23 @@
     top: 1rem;
     z-index: 200;
     transform: translateY(-200%);
-    background: var(--color-signal-strong);
-    color: var(--color-paper);
+    background: var(--color-gold-500);
+    color: var(--color-navy-950);
     padding: 0.75rem 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
   }
   .skip-link:focus-visible {
     transform: none;
   }
 }
 
-/*
- * Accessible small text on themed surfaces (WCAG 1.4.3, 4.5:1 for 11–13 px).
- * Steel is lighter on dark surfaces and darker on light ones. Industrial red
- * keeps #E50920 for large type and graphics; small red labels use a tint that
- * passes on dark (#FF4D57, ≥ 4.8:1) and the deep red on light (#B8061A, ≥ 5:1).
- * Unlayered so it wins over the utilities layer.
- */
-:root {
-  --signal-text: #ff4d57;
-}
-[data-theme='light'] {
-  --color-steel: #5a5b56;
-  --signal-text: var(--color-signal-deep);
-}
-.type-label.text-signal,
-.type-label .text-signal,
-.type-nav.text-signal {
-  color: var(--signal-text);
-}
-
 /* Static stage (no WebGL): drop the costly frosted blur on weak devices. */
 html[data-stage-mode='static'] .surface-light {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  background: rgb(245 245 242 / 0.97);
+  background: rgb(247 248 252 / 0.98);
 }
 
 /* Startup sequence: page content is laid out (no shift) but hidden until hand-over. */
@@ -267,46 +273,10 @@ footer {
   transition: opacity 0.9s var(--ease-out-expo);
 }
 
-@keyframes iv-rec {
-  0%,
-  55% {
-    opacity: 1;
-  }
-  56%,
-  100% {
-    opacity: 0.15;
-  }
-}
-.iv-rec {
-  animation: iv-rec 1.6s steps(1, end) infinite;
-}
-
-@keyframes iv-scroll-line {
-  0% {
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-  45% {
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-  55% {
-    transform: scaleY(1);
-    transform-origin: bottom;
-  }
-  100% {
-    transform: scaleY(0);
-    transform-origin: bottom;
-  }
-}
-.iv-scroll-line {
-  animation: iv-scroll-line 2.4s var(--ease-in-out-quart) infinite;
-}
-
 @keyframes iv-fade-in {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
   to {
     opacity: 1;

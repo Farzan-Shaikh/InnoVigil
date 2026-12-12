@@ -49,8 +49,8 @@ export function treatMaterials(root) {
   });
   const led = new THREE.MeshStandardMaterial({
     name: 'iv-signal-led',
-    color: new THREE.Color(colors.signal),
-    emissive: new THREE.Color(colors.signal),
+    color: new THREE.Color(colors.gold300),
+    emissive: new THREE.Color(colors.gold300),
     emissiveIntensity: 1.2,
     roughness: 0.3,
     metalness: 0,

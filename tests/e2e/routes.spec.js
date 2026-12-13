@@ -28,8 +28,15 @@ for (const route of ROUTES) {
       await expect(page.locator('footer')).toHaveCount(1);
       await expect(page.locator('footer')).toBeVisible();
 
-      if (route.slug === '404') {
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      // Indexing follows the build (vite.config.js): robots.txt and the robots meta must agree.
+      const robotsTxt = await (await page.request.get('/robots.txt')).text();
+      const indexingOff = /^Disallow:\s*\/\s*$/m.test(robotsTxt);
+      const robotsMeta = page.locator('meta[name="robots"]');
+      if (route.slug === '404' || indexingOff) {
+        await expect(robotsMeta).toHaveCount(1);
+        await expect(robotsMeta).toHaveAttribute('content', indexingOff ? /noindex,\s*nofollow/ : /noindex/);
+      } else {
+        await expect(robotsMeta).toHaveCount(0);
       }
 
       // Let lazy chunks, the stage and timers run before judging errors.
@@ -55,3 +62,20 @@ for (const route of ROUTES) {
     });
   });
 }
+
+test('robots.txt and sitemap.xml follow the indexing switch (VITE_ALLOW_INDEXING)', async ({ request }) => {
+  const robots = await request.get('/robots.txt');
+  expect(robots.status()).toBe(200);
+  const text = await robots.text();
+  const off = /^Disallow:\s*\/\s*$/m.test(text);
+  const sitemap = await request.get('/sitemap.xml');
+  const sitemapIsXml = /xml/.test(sitemap.headers()['content-type'] || '') && (await sitemap.text()).includes('<urlset');
+  if (off) {
+    // Default build: nothing is indexable and no sitemap is advertised.
+    expect(text).not.toMatch(/^Sitemap:/m);
+    expect(sitemapIsXml).toBe(false);
+  } else {
+    expect(text).toMatch(/^Allow:\s*\/\s*$/m);
+    if (/^Sitemap:/m.test(text)) expect(sitemapIsXml).toBe(true);
+  }
+});

@@ -40,6 +40,8 @@ export const appStore = createStore({
   stage: 'idle',
   // Supplied GLB: 'idle' | 'ready' | 'failed'
   cameraModel: 'idle',
+  // 3D crest geometry on the stage (built in idle time): 'idle' | 'ready'
+  crest: 'idle',
   // Mobile navigation overlay
   menuOpen: false,
   // Theme of the section under the header: 'dark' | 'light'

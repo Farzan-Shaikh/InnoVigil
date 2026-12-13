@@ -11,11 +11,14 @@ test('default headless (SwiftShader) gets the static stage and the pre-rendered 
   await expect(page.locator('[data-stage="static"]')).toHaveCount(1);
   await expect(page.locator('[data-stage="webgl"]')).toHaveCount(0);
   await expect(page.locator('canvas')).toHaveCount(0);
+  // Navy-metal CSS orbs at the WebGL hero layout (src/three/CssOrbs.jsx).
+  await expect(page.locator('[data-stage="static"] span.rounded-full')).toHaveCount(3);
   const img = page.locator(`${HERO_SLOT} img`);
   await expect(img).toHaveCount(1);
   await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth), { timeout: 10_000 }).toBeGreaterThan(0);
   const src = await img.evaluate((el) => el.currentSrc);
-  expect(src).toMatch(/\/images\/camera-fallback(-600)?\.webp$/);
+  // camera-fallback.webp / -600 (Phase 1 names) or -1600 / -800 (supersampled set).
+  expect(src).toMatch(/\/images\/camera-fallback(-\d+)?\.webp$/);
   await expect(img).toHaveAttribute('alt', /CCTV camera/i);
   expect(errors, errors.join('\n')).toEqual([]);
 });

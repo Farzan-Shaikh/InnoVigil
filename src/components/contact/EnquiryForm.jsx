@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import Button from '../ui/Button.jsx';
+import { sentenceCase } from '../ui/sentenceCase.js';
 import { contactPage } from '../../content/pages.js';
 import { publication } from '../../content/publication.js';
 import { solutions } from '../../content/solutions.js';
@@ -11,21 +12,23 @@ const endpoint = publication.flags.enquiryEndpoint;
 function Field({ id, label, optional, error, children }) {
   return (
     <div className="flex flex-col">
-      <label htmlFor={id} className="type-label flex justify-between text-steel">
+      <label htmlFor={id} className="flex items-baseline justify-between gap-4 text-small font-medium text-ink">
         <span>{label}</span>
-        {optional ? <span>Optional</span> : null}
+        {optional ? <span className="font-normal text-muted">Optional</span> : null}
       </label>
       {children}
-      <p id={`${id}-error`} className="type-label mt-2 min-h-[1.1rem] text-signal" aria-live="polite">
+      <p id={`${id}-error`} className="mt-1.5 min-h-[1.4rem] text-small text-danger" aria-live="polite">
         {error || ''}
       </p>
     </div>
   );
 }
 
-const input =
-  // Focus: the underline thickens to 2px in ink (box-shadow, so nothing shifts).
-  'mt-3 w-full border-0 border-b border-line-ink-strong bg-transparent px-0 py-3 text-body text-ink-950 transition-[border-color,box-shadow] focus:border-ink-950 focus:shadow-[0_1px_0_0_var(--color-ink-950)] focus:outline-none disabled:cursor-not-allowed aria-[invalid=true]:border-signal-deep';
+// Boxed native controls, at least 48 px tall. Focus: a 2 px themed ring at the box edge.
+const control =
+  'mt-2 block min-h-12 w-full rounded-none border border-line-ink-strong bg-white px-4 py-3 text-base text-ink ' +
+  'transition-colors hover:border-ink/45 focus-visible:border-blue-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus ' +
+  'disabled:cursor-not-allowed disabled:bg-paper-200 disabled:text-slate-600 aria-[invalid=true]:border-danger';
 
 /**
  * Business enquiry form. Submits only when VITE_ENQUIRY_ENDPOINT is configured
@@ -89,53 +92,66 @@ export default function EnquiryForm() {
   });
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-describedby={`${uid}-status`} className="text-ink-950">
+    <form noValidate onSubmit={onSubmit} aria-describedby={`${uid}-status`} className="text-ink">
       {status === 'unconfigured' ? (
-        <p className="mb-10 flex gap-3 border-l-2 border-ink-950 py-1 pl-4 text-small text-ink-950/80">
-          <span className="type-label shrink-0 pt-[0.15em] text-steel">Notice</span>
-          <span>{copy.notConfigured}</span>
-        </p>
+        <p className="mb-10 border-l-2 border-blue-600 bg-white/70 py-3 pl-4 pr-4 text-small text-ink text-pretty">{copy.notConfigured}</p>
       ) : null}
       <fieldset disabled={disabled && status !== 'unconfigured' ? true : undefined} className="m-0 min-w-0 border-0 p-0">
         <legend className="sr-only">{copy.title}</legend>
-        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           <Field id={f('name')} label="Name" error={errors.name}>
-            <input id={f('name')} name="name" autoComplete="name" required className={input} {...aria('name')} />
+            <input id={f('name')} name="name" autoComplete="name" required className={control} {...aria('name')} />
           </Field>
           <Field id={f('organisation')} label="Organisation" optional>
-            <input id={f('organisation')} name="organisation" autoComplete="organization" className={input} {...aria('organisation')} />
+            <input id={f('organisation')} name="organisation" autoComplete="organization" className={control} {...aria('organisation')} />
           </Field>
           <Field id={f('email')} label="Email" error={errors.email}>
-            <input id={f('email')} name="email" type="email" autoComplete="email" required className={input} {...aria('email')} />
+            <input id={f('email')} name="email" type="email" autoComplete="email" required className={control} {...aria('email')} />
           </Field>
           <Field id={f('phone')} label="Telephone" optional>
-            <input id={f('phone')} name="phone" type="tel" autoComplete="tel" className={input} {...aria('phone')} />
+            <input id={f('phone')} name="phone" type="tel" autoComplete="tel" className={control} {...aria('phone')} />
           </Field>
           <div className="sm:col-span-2">
             <Field id={f('sector')} label="Sector" optional>
-              <select id={f('sector')} name="sector" defaultValue="" className={`${input} appearance-none`} {...aria('sector')}>
-                <option value="">Select a sector</option>
-                {industries.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.title}
-                  </option>
-                ))}
-                <option value="other">Other</option>
-              </select>
+              {/* Native select: the light section sets color-scheme: light and index.css styles the options. */}
+              <span className="relative block">
+                <select id={f('sector')} name="sector" defaultValue="" className={`${control} cursor-pointer appearance-none pr-12`} {...aria('sector')}>
+                  <option value="">{copy.sectorPlaceholder}</option>
+                  {industries.map((i) => (
+                    <option key={i.id} value={i.id}>
+                      {sentenceCase(i.title)}
+                    </option>
+                  ))}
+                  <option value="other">Other</option>
+                </select>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 12 8"
+                  className="pointer-events-none absolute right-4 top-1/2 mt-1 h-2 w-3 -translate-y-1/2 text-ink"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <path d="M1 1.5l5 5 5-5" />
+                </svg>
+              </span>
             </Field>
           </div>
         </div>
 
-        <fieldset className="m-0 mt-4 min-w-0 border-0 p-0">
-          <legend className="type-label text-steel">Areas of interest (optional)</legend>
-          <div className="mt-4 flex flex-wrap gap-2">
+        <fieldset className="m-0 mt-3 min-w-0 border-0 p-0">
+          <legend className="flex w-full items-baseline justify-between gap-4 text-small font-medium text-ink">
+            <span>{copy.interestsLegend}</span>
+            <span className="font-normal text-muted">Optional</span>
+          </legend>
+          <div className="mt-3 flex flex-wrap gap-2">
             {solutions.map((s) => {
               const on = interests.includes(s.id);
               return (
                 <label
                   key={s.id}
-                  className={`type-label relative inline-flex min-h-10 cursor-pointer items-center border px-3 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal ${
-                    on ? 'border-ink-950 bg-ink-950 text-paper' : 'border-line-ink-strong hover:border-ink-950'
+                  className={`relative inline-flex min-h-11 cursor-pointer items-center border px-3.5 text-small font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
+                    on ? 'border-ink bg-ink text-paper' : 'border-line-ink-strong bg-white/60 text-ink hover:border-ink/60'
                   }`}
                 >
                   <input
@@ -144,7 +160,7 @@ export default function EnquiryForm() {
                     checked={on}
                     onChange={() => setInterests((xs) => (on ? xs.filter((x) => x !== s.id) : [...xs, s.id]))}
                   />
-                  {s.title}
+                  {sentenceCase(s.title)}
                 </label>
               );
             })}
@@ -153,7 +169,7 @@ export default function EnquiryForm() {
 
         <div className="mt-8">
           <Field id={f('message')} label="Your requirement" error={errors.message}>
-            <textarea id={f('message')} name="message" rows={5} required className={`${input} resize-y`} {...aria('message')} />
+            <textarea id={f('message')} name="message" rows={5} required className={`${control} resize-y`} {...aria('message')} />
           </Field>
         </div>
 
@@ -166,17 +182,21 @@ export default function EnquiryForm() {
         </div>
       </fieldset>
 
-      <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
         {/* aria-disabled (not disabled) keeps the button focusable, so keyboard users reach the explanation. */}
-        <Button
-          type="submit"
-          aria-disabled={disabled}
-          aria-describedby={`${uid}-status`}
-          className="min-w-[14rem] aria-disabled:cursor-not-allowed aria-disabled:bg-graphite aria-disabled:text-fog aria-disabled:hover:bg-graphite"
-        >
+        <Button type="submit" aria-disabled={disabled} aria-describedby={`${uid}-status`} className="sm:min-w-[14rem]">
           {status === 'sending' ? copy.sending : 'Send enquiry'}
         </Button>
-        <p id={`${uid}-status`} role="status" className={`max-w-sm text-small ${status === 'failed' ? 'text-signal-deep' : 'text-ink-950/70'}`}>
+        {status === 'unconfigured' ? (
+          <p aria-hidden="true" className="text-small text-muted">
+            {copy.disabledHint}
+          </p>
+        ) : null}
+        <p
+          id={`${uid}-status`}
+          role="status"
+          className={status === 'unconfigured' ? 'sr-only' : `max-w-sm text-small ${status === 'failed' ? 'text-danger' : 'text-ink'}`}
+        >
           {status === 'unconfigured' ? copy.notConfigured : null}
           {status === 'sent' ? copy.sent : null}
           {status === 'failed' ? copy.failed : null}

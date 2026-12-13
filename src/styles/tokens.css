@@ -50,32 +50,14 @@
   --color-line-ink-strong: rgb(16 27 46 / 0.24);
   --color-line-gold: rgb(212 164 55 / 0.55);
 
-  /*
-   * Phase-1 names kept as aliases ONLY while the migration is in progress.
-   * Do not use them in new code; they are removed once no file references them.
-   */
-  --color-charcoal: #06152e;
-  --color-ink-800: #0b2140;
-  --color-ink-900: #091f3e;
-  --color-ink-950: #101b2e;
-  --color-graphite: #0d2a52;
-  --color-steel: #8c9db5;
-  --color-fog: #a7b4c7;
-  --color-mist: #d6dde8;
-  --color-signal: #d4a437;
-  --color-signal-strong: #d4a437;
-  --color-signal-deep: #8a6a1c;
-  --color-gold: #d4a437;
-  --color-brand-navy: #10376b;
+  /* (The Phase-1 colour aliases were removed once no file in src/ used them.) */
 
-  /* Typefaces */
+  /* Typefaces: Archivo only (no mono face on the site). */
   --font-*: initial;
   --font-display:
     "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
   --font-sans:
     "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-mono:
-    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Fluid display scale (320px → 1920px) */
   --text-display-2xl: clamp(3rem, 0.9rem + 10.2vw, 13.5rem);
@@ -103,16 +85,11 @@
   --text-body--line-height: 1.65;
   --text-small: 0.875rem;
   --text-small--line-height: 1.6;
-  --text-label: 0.6875rem;
-  --text-label--line-height: 1.4;
-  --text-label-lg: 0.8125rem;
-  --text-label-lg--line-height: 1.4;
 
   /* Tracking */
   --tracking-display: -0.018em;
   --tracking-heading: -0.022em;
   --tracking-tight: -0.01em;
-  --tracking-label: 0.14em;
   --tracking-nav: 0.08em;
 
   /* Layout */
@@ -142,12 +119,10 @@
  *   text-accent  accent text (gold-500 on dark, navy-700 on light)
  *   text-link    interactive text (blue-300 on dark, blue-600 on light)
  *   *-focus      focus ring colour (gold-300 on dark, blue-600 on light)
- * text-signal-ui is a Phase-1 alias of text-link, removed after migration.
  */
 @theme inline {
   --color-muted: var(--theme-muted);
   --color-accent: var(--theme-accent);
   --color-link: var(--theme-link);
   --color-focus: var(--theme-focus);
-  --color-signal-ui: var(--theme-link);
 }

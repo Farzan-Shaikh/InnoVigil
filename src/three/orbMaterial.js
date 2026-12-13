@@ -74,14 +74,33 @@ float ivField(vec3 n){
 vec3 ivDisplace(vec3 n){ return n*(1.0+ivField(n)); }
 `;
 
-export function createOrbMaterial({ color = '#1b1b1b', roughness = 0.42, metalness = 0.92, seed = 0, amp = 0.2, freq = 0.42 } = {}) {
+/**
+ * Dark metallic navy by default (src/design/tokens.js `materials.orbBase`). The
+ * metal reflections are tinted by the base colour, so the environment's warm
+ * strip only reads in the untinted clearcoat: thin, controlled gold glints.
+ * `rim` is a faint cool Fresnel edge; `rimStrength` keeps it from glowing.
+ * The material always renders in the transparent pass, so presets can fade an
+ * orb out (`opacity`) without a program switch.
+ */
+export function createOrbMaterial({
+  color = '#0c1e3a',
+  rim = '#5b86bf',
+  rimStrength = 0.2,
+  roughness = 0.4,
+  metalness = 0.88,
+  seed = 0,
+  amp = 0.2,
+  freq = 0.42,
+} = {}) {
   const material = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(color),
     roughness,
     metalness,
-    clearcoat: 0.55,
-    clearcoatRoughness: 0.32,
-    envMapIntensity: 1.25,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.2,
+    envMapIntensity: 1.3,
+    transparent: true,
+    opacity: 1,
   });
 
   const uniforms = {
@@ -91,7 +110,7 @@ export function createOrbMaterial({ color = '#1b1b1b', roughness = 0.42, metalne
     uSeed: { value: seed },
     uPull: { value: new THREE.Vector3(0.6, 0.5, 0.2).normalize() },
     uPullAmt: { value: 0.22 },
-    uRim: { value: new THREE.Color('#8e9aa8').multiplyScalar(0.22) },
+    uRim: { value: new THREE.Color(rim).multiplyScalar(rimStrength) },
   };
   material.userData.uniforms = uniforms;
 
@@ -118,8 +137,8 @@ export function createOrbMaterial({ color = '#1b1b1b', roughness = 0.42, metalne
         `,
       )
       .replace('#include <begin_vertex>', 'vec3 transformed = ivP;');
-    // Fresnel rim: a faint cool edge so the black metal reads as a sculpted
-    // volume against charcoal instead of a flat silhouette.
+    // Fresnel rim: a faint cool edge so the navy metal reads as a sculpted
+    // volume against the navy page instead of a flat silhouette.
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec3 uRim;')
       .replace(
@@ -132,6 +151,6 @@ export function createOrbMaterial({ color = '#1b1b1b', roughness = 0.42, metalne
       );
   };
   // Distinct program cache key so the patch is not shared with plain materials.
-  material.customProgramCacheKey = () => 'innovigil-orb-v2';
+  material.customProgramCacheKey = () => 'innovigil-orb-v3';
   return material;
 }

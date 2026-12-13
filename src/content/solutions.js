@@ -1,12 +1,14 @@
 // Products and solutions, in profile §2 order.
 // Offerings split from the profile's "product offerings" column. Applications are
 // generic typical uses, not project references.
+// Titles are sentence case (Phase 2); ids and `index` are stable and used in URLs
+// and tests. Photographs: `solutionPhotos` in photography.js.
 
 export const solutions = [
   {
     id: 'cctv',
     index: '01',
-    title: 'CCTV Surveillance',
+    title: 'CCTV surveillance',
     summary:
       'Camera systems for continuous visual coverage of entrances, perimeters and interiors, with recording for review and evidence.',
     offerings: ['IP cameras', 'Dome cameras', 'Bullet cameras', 'PTZ cameras', 'NVRs', 'DVRs'],
@@ -16,7 +18,7 @@ export const solutions = [
   {
     id: 'access-control',
     index: '02',
-    title: 'Access Control',
+    title: 'Access control',
     summary:
       'Managing who can enter which areas and when, using biometric, facial or card credentials with a record of every entry.',
     offerings: ['Biometrics', 'Facial recognition', 'RFID', 'Smart cards'],
@@ -26,7 +28,7 @@ export const solutions = [
   {
     id: 'fire-life-safety',
     index: '03',
-    title: 'Fire & Life Safety',
+    title: 'Fire & life safety',
     summary: 'Early detection of smoke and fire, with alarms that alert occupants and support safe, orderly evacuation.',
     offerings: ['Fire alarms', 'Smoke detectors', 'Detection systems'],
     applications: ['Offices and commercial floors', 'Plant rooms and storage areas', 'Residential buildings'],
@@ -35,7 +37,7 @@ export const solutions = [
   {
     id: 'intrusion-detection',
     index: '04',
-    title: 'Intrusion Detection',
+    title: 'Intrusion detection',
     summary: 'Sensors and alarms that detect unauthorised entry to buildings and perimeters, especially outside working hours.',
     offerings: ['Intrusion alarms', 'Motion sensors', 'Perimeter protection'],
     applications: ['After-hours premises protection', 'Perimeter fences and boundaries', 'Restricted rooms and stores'],
@@ -44,7 +46,7 @@ export const solutions = [
   {
     id: 'structured-cabling',
     index: '05',
-    title: 'Structured Cabling',
+    title: 'Structured cabling',
     summary:
       'The cabling and network infrastructure that security systems depend on, planned for capacity, resilience and future expansion.',
     offerings: ['Networking cables', 'Fibre optics', 'Network infrastructure'],
@@ -54,7 +56,7 @@ export const solutions = [
   {
     id: 'video-door-phones',
     index: '06',
-    title: 'Video Door Phones',
+    title: 'Video door phones',
     summary:
       'Audio and video communication at the door, so residents and reception staff can identify visitors before granting entry.',
     offerings: ['Smart door communication', 'Visitor management'],
@@ -64,9 +66,9 @@ export const solutions = [
   {
     id: 'ai-video-analytics',
     index: '07',
-    title: 'AI Video Analytics',
+    title: 'AI video analytics',
     summary:
-      'Analytics that interpret camera footage in real time, detecting defined events and alerting operators instead of relying on constant manual viewing.',
+      'Software that analyses camera footage in real time, detects defined events and alerts operators, so they do not have to watch every screen.',
     offerings: ['People counting', 'Intrusion detection', 'PPE compliance'],
     applications: ['Occupancy and footfall monitoring', 'Restricted zone alerts', 'Site safety compliance checks'],
     schematic: 'ai-video-analytics',
@@ -74,7 +76,7 @@ export const solutions = [
   {
     id: 'iot',
     index: '08',
-    title: 'IoT Solutions',
+    title: 'IoT solutions',
     summary:
       'Connected sensors and devices that report site conditions remotely, bringing equipment status and environmental data into one view.',
     offerings: ['Smart sensors', 'Remote monitoring', 'Connected devices'],
@@ -84,9 +86,9 @@ export const solutions = [
   {
     id: 'command-control',
     index: '09',
-    title: 'Command & Control',
+    title: 'Command & control',
     summary:
-      'A central point for monitoring surveillance, alarms and connected systems together, so operators see and respond to events from one place.',
+      'A central view of surveillance, alarms and connected systems, so operators can see events as they happen and coordinate the response.',
     offerings: ['Centralised surveillance', 'Integrated monitoring'],
     applications: ['Security control rooms', 'Multi-site monitoring', 'Incident coordination'],
     schematic: 'command-control',
@@ -94,7 +96,7 @@ export const solutions = [
   {
     id: 'video-management',
     index: '10',
-    title: 'Video Management',
+    title: 'Video management',
     summary: 'Software for viewing, recording, searching and managing camera footage across sites from a single enterprise platform.',
     offerings: ['Video management software (VMS)', 'Enterprise surveillance platforms'],
     applications: ['Multi-camera recording and playback', 'Footage search and export', 'User access and permissions'],

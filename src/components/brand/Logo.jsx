@@ -1,37 +1,48 @@
-import { brandConfig } from '../../brand/config.js';
-import { wordmarkPaths } from '../../brand/emblem.js';
-import { lockupLayout } from '../../brand/lockup.js';
-import { BRAND_COLORS } from '../../brand/palette.js';
-import Emblem, { EmblemShapes } from './Emblem.jsx';
+import { useId } from 'react';
+import { ORIGINAL_LOGO, brandSource } from '../../brand/config.js';
+import { lockupScene } from '../../brand/scene.js';
+import Emblem from './Emblem.jsx';
+import { safeId, sceneToReact } from './sceneToReact.js';
 
-const ORIGINAL_LOGO = { src: '/brand/original/innovigil-original-logo.jpeg', width: 1280, height: 640 };
-
-const LOCKUP_COLORS = {
-  flat: { color: 'currentColor', lens: BRAND_COLORS.signal },
-  'mono-light': { color: BRAND_COLORS.paper, lens: BRAND_COLORS.paper },
-  'mono-dark': { color: BRAND_COLORS.ink, lens: BRAND_COLORS.ink },
+// Lockup variants and the colour scheme each one uses. 'flat' is the Phase-1 name of 'on-dark'.
+const SCHEMES = {
+  primary: 'on-light',
+  'on-light': 'on-light',
+  'on-dark': 'on-dark',
+  'mono-light': 'mono-light',
+  'mono-dark': 'mono-dark',
+  flat: 'on-dark',
 };
 
-const LAYOUT = lockupLayout();
-const LAYOUT_WITH_DESCRIPTOR = lockupLayout({ descriptor: true });
-
 /**
- * InnoVigil logo. Scales purely with CSS height, e.g. className="h-8 w-auto".
- * variant: 'flat' | 'mono-light' | 'mono-dark' | 'monogram' | 'original'
- * When brandConfig.useRedesign is false every variant except 'monogram' renders the original logo.
+ * InnoVigil logo, recreated from the client's original (crest, gold divider,
+ * "InnoVigil" wordmark, optional subtitle). Scales purely with CSS height, e.g.
+ * className="h-10 w-auto".
+ *
+ * variant   'primary' | 'on-light'   full colour for light backgrounds
+ *           'on-dark'                full colour for navy: light "Inno", lighter royal "Vigil"
+ *           'mono-light' | 'mono-dark'   one colour (#F7F8FC / #101B2E)
+ *           'crest'                  the emblem alone
+ *           'original'               the client's untouched raster logo
+ *           Phase-1 aliases: 'flat' = 'on-dark', 'monogram' = 'crest'
+ * subtitle  true: full lockup with "TECHNOLOGIES PRIVATE LIMITED" and gold rules (use at 160 px tall or more);
+ *           false (default): compact lockup for navigation (legible from 32 px, made for 36-44 px)
+ * title     accessible name (role="img"); pass title="" for a decorative logo (aria-hidden)
+ *
+ * With brandConfig.source 'original' every variant shows the original raster logo.
  */
-export default function Logo({ variant = 'flat', descriptor = false, className, title = 'InnoVigil Technologies', ...rest }) {
-  // Reverting the redesign reverts every placement, including the compact mark,
-  // so the original and the redesigned marks never appear together.
-  const resolved = brandConfig.useRedesign === false ? 'original' : variant;
+export default function Logo({ variant = 'primary', subtitle = false, className, title = 'InnoVigil Technologies', ...rest }) {
+  const id = safeId(useId());
+  const v = variant === 'monogram' ? 'crest' : variant;
+  const a11y = title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': 'true' };
 
-  if (resolved === 'original') {
+  if (v === 'original') {
     return (
       <img
         src={ORIGINAL_LOGO.src}
         width={ORIGINAL_LOGO.width}
         height={ORIGINAL_LOGO.height}
-        alt={title}
+        alt={title || ''}
         decoding="async"
         className={className}
         {...rest}
@@ -39,46 +50,40 @@ export default function Logo({ variant = 'flat', descriptor = false, className, 
     );
   }
 
-  if (resolved === 'monogram') {
-    return <Emblem tone="signal" title={title} className={className} {...rest} />;
+  if (v === 'crest') return <Emblem title={title || undefined} className={className} {...rest} />;
+
+  if (brandSource() === 'original') {
+    // The untouched raster, cropped to the lockup region so layouts keep their proportions.
+    const r = ORIGINAL_LOGO.lockup;
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox={`${r.x} ${r.y} ${r.width} ${r.height}`}
+        focusable="false"
+        className={className}
+        {...a11y}
+        {...rest}
+      >
+        {title ? <title>{title}</title> : null}
+        <image href={ORIGINAL_LOGO.src} width={ORIGINAL_LOGO.width} height={ORIGINAL_LOGO.height} />
+      </svg>
+    );
   }
 
-  const colors = LOCKUP_COLORS[resolved] ?? LOCKUP_COLORS.flat;
-  const L = descriptor ? LAYOUT_WITH_DESCRIPTOR : LAYOUT;
-  const vb = L.viewBox;
-
+  const scene = lockupScene({ scheme: SCHEMES[v] ?? SCHEMES.primary, subtitle: Boolean(subtitle), id });
+  const vb = scene.viewBox;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={`${vb.x} ${vb.y} ${vb.width} ${vb.height}`}
-      role="img"
-      aria-label={title}
+      viewBox={`0 0 ${vb.width} ${vb.height}`}
       focusable="false"
       className={className}
+      {...a11y}
       {...rest}
     >
-      <title>{title}</title>
-      <g fill={colors.color}>
-        <g transform={`translate(${L.emblem.x} ${L.emblem.y}) scale(${L.emblem.scale})`}>
-          <EmblemShapes lens={colors.lens} />
-        </g>
-        <g transform={`translate(${L.wordmark.x} ${L.wordmark.y})`}>
-          {wordmarkPaths.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </g>
-        {L.descriptor ? (
-          <text
-            x={L.descriptor.x}
-            y={L.descriptor.y}
-            fontSize={L.descriptor.fontSize}
-            fontWeight={500}
-            style={{ fontFamily: 'var(--font-mono)', letterSpacing: `${L.descriptor.letterSpacing}px` }}
-          >
-            {L.descriptor.text}
-          </text>
-        ) : null}
-      </g>
+      {title ? <title>{title}</title> : null}
+      <defs>{sceneToReact(scene.defs, 'd')}</defs>
+      {sceneToReact(scene.body, 'b')}
     </svg>
   );
 }

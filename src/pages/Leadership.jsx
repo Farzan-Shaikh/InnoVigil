@@ -1,92 +1,71 @@
 import Page from '../components/layout/Page.jsx';
 import PageHero from '../components/ui/PageHero.jsx';
 import Section from '../components/ui/Section.jsx';
-import Label from '../components/ui/Label.jsx';
+import Heading from '../components/ui/Heading.jsx';
 import Portrait from '../components/ui/Portrait.jsx';
 import ContactCTA from '../components/ui/ContactCTA.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
-import MaskLines from '../components/motion/MaskLines.jsx';
 import { TransitionLink } from '../components/motion/PageTransition.jsx';
 import { Arrow } from '../components/ui/ArrowLink.jsx';
 import { leadershipPage } from '../content/pages.js';
 import { leaders } from '../content/leadership.js';
 
+const L = leadershipPage.labels;
+
 /**
- * One founder: large editorial split. Desktop keeps the portrait sticky while
- * the biography scrolls; the second founder mirrors the first. Mobile stacks
- * portrait, name, designation and biography.
+ * One founder as an editorial split: portrait (sticky on desktop) and the
+ * name, designation, responsibilities and biography. Both founders share the
+ * same surface, portrait size and crop treatment. Phones stack portrait,
+ * name, designation and biography in that order.
  */
-function Founder({ leader, index, mirrored }) {
-  const light = mirrored;
-  const muted = light ? 'text-ink-950/70' : 'text-paper/75';
-  const rule = light ? 'border-line-ink-strong' : 'border-line';
+function Founder({ leader }) {
   return (
-    <Section
-      as="article"
-      id={leader.id}
-      theme={light ? 'light' : 'dark'}
-      orbs={light ? 'light' : 'split'}
-      className="py-section"
-      aria-labelledby={`${leader.id}-name`}
-    >
-      <div className="shell grid gap-y-10 lg:grid-cols-12 lg:gap-x-6">
-        <div className={`lg:col-span-5 ${mirrored ? 'lg:order-2 lg:col-start-8' : ''}`}>
-          <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-            <Portrait
-              portrait={leader.portrait}
-              sizes="(min-width: 1024px) 38vw, (min-width: 640px) 70vw, 100vw"
-              className="mx-auto max-w-[34rem] lg:max-w-none"
-            />
-            <p className="type-label mt-4 text-steel">
-              Fig. {String(index + 1).padStart(2, '0')} — {leader.name}
-            </p>
-          </div>
+    <article id={leader.id} aria-labelledby={`${leader.id}-name`} className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-6">
+      <div className="lg:col-span-5">
+        <div className="lg:sticky lg:top-[calc(var(--header-safe)+2rem)]">
+          <Portrait
+            portrait={leader.portrait}
+            sizes="(min-width: 1024px) 36vw, (min-width: 640px) 30rem, 100vw"
+            className="w-full max-w-[30rem] lg:max-w-none"
+          />
         </div>
+      </div>
 
-        <div className={`lg:col-span-6 ${mirrored ? 'lg:order-1 lg:col-start-1' : 'lg:col-start-7'} lg:pt-8`}>
-          <Label index={`F${index + 1}`} tone="signal">
-            Founder & Director
-          </Label>
-          <h2 id={`${leader.id}-name`} className="mt-8">
-            <MaskLines lines={leader.nameLines} className="type-display text-display-lg" stagger={0.1} />
-          </h2>
+      <div className="lg:col-span-6 lg:col-start-7 lg:pt-1">
+        <Heading id={`${leader.id}-name`} text={leader.name} size="xl" className="text-ink" />
+        <dl className="mt-5">
+          <dt className="sr-only">{L.designation}</dt>
+          <dd className="m-0 text-lede font-semibold text-ink">{leader.role}</dd>
+          <dt className="sr-only">{L.responsibilities}</dt>
+          <dd className="m-0 mt-1 text-muted">{leader.department}</dd>
+        </dl>
 
-          <dl className={`mt-10 grid gap-px border-y ${rule} sm:grid-cols-2`}>
-            <div className="py-5 sm:pr-6">
-              <dt className="type-label text-steel">Designation</dt>
-              <dd className="m-0 mt-2 font-[560]">{leader.role}</dd>
-            </div>
-            <div className={`border-t py-5 sm:border-l sm:border-t-0 sm:pl-6 ${rule}`}>
-              <dt className="type-label text-steel">Responsibilities</dt>
-              <dd className="m-0 mt-2 font-[560]">{leader.department}</dd>
-            </div>
-          </dl>
-
-          <Reveal className="mt-10">
-            <p className={`text-lede text-pretty ${light ? 'text-ink-950' : 'text-paper'}`}>{leader.bio[0]}</p>
+        <div className="mt-10 border-t border-line-ink-strong pt-8">
+          <Reveal>
+            <p className="max-w-[40rem] text-lede text-ink text-pretty">{leader.bio[0]}</p>
           </Reveal>
-          <div className="mt-8 space-y-6">
+          <div className="mt-6 space-y-5">
             {leader.bio.slice(1).map((p, i) => (
-              <Reveal key={i} delay={0.06 * i}>
-                <p className={`max-w-[40rem] text-pretty ${muted}`}>{p}</p>
+              <Reveal key={i} delay={0.05 * i}>
+                <p className="max-w-[40rem] text-muted text-pretty">{p}</p>
               </Reveal>
             ))}
           </div>
-
-          <Reveal className={`mt-12 border-t pt-6 ${rule}`}>
-            <p className="type-label text-steel">Focus areas</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {leader.focus.map((f) => (
-                <li key={f} className={`type-label border px-3 py-2 ${light ? 'border-line-ink-strong text-ink-950/80' : 'border-line-strong text-paper/80'}`}>
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <p className="type-label mt-6 text-steel">{leader.experienceNote}</p>
-          </Reveal>
         </div>
+
+        <Reveal className="mt-10">
+          <p className="type-kicker text-ink">{L.focus}</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {leader.focus.map((f) => (
+              <li key={f} className="border border-line-ink-strong px-3 py-1.5 text-small text-ink">
+                {f}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-small text-muted">{leader.experienceNote}</p>
+        </Reveal>
       </div>
-    </Section>
+    </article>
   );
 }
 
@@ -95,32 +74,35 @@ export default function Leadership() {
   return (
     <Page route="/leadership">
       <PageHero
-        index="00"
-        label={h.label}
         lines={h.lines}
         intro={h.intro}
         orbs="statement"
         aside={
-          <ol className="border-t border-line" aria-label="Founders">
-            {leaders.map((l, i) => (
+          <ul className="border-t border-line" aria-label="Founders">
+            {leaders.map((l) => (
               <li key={l.id} className="border-b border-line">
-                <TransitionLink to={`/leadership#${l.id}`} className="group flex items-baseline gap-6 py-4">
-                  <span className="type-label tabular-nums text-signal">F{i + 1}</span>
+                <TransitionLink to={`/leadership#${l.id}`} className="group flex items-center gap-6 py-4">
                   <span className="flex-1">
-                    <span className="type-nav block transition-colors group-hover:text-signal-ui">{l.name}</span>
-                    <span className="type-label mt-1 block text-steel">{l.department}</span>
+                    <span className="block text-[1.0625rem] font-semibold leading-snug transition-colors group-hover:text-link">{l.name}</span>
+                    <span className="mt-0.5 block text-small text-slate-300">{l.department}</span>
                   </span>
-                  <Arrow className="h-3 self-center opacity-50 transition-transform duration-500 group-hover:translate-y-0.5 rotate-90" />
+                  <Arrow className="h-3 rotate-90 opacity-50 transition-transform duration-500 group-hover:translate-y-0.5" />
                 </TransitionLink>
               </li>
             ))}
-          </ol>
+          </ul>
         }
       />
-      {leaders.map((leader, i) => (
-        <Founder key={leader.id} leader={leader} index={i} mirrored={i % 2 === 1} />
-      ))}
-      <ContactCTA index="03" />
+      <Section theme="light" orbs="light" className="py-section" aria-label="Founders and directors">
+        <div className="shell">
+          {leaders.map((leader, i) => (
+            <div key={leader.id} className={i > 0 ? 'mt-section border-t border-line-ink-strong pt-section' : ''}>
+              <Founder leader={leader} />
+            </div>
+          ))}
+        </div>
+      </Section>
+      <ContactCTA />
     </Page>
   );
 }

@@ -1,0 +1,99 @@
+[
+ {
+  "profile": "iphone-like",
+  "dpr": 3,
+  "cssW": 390,
+  "bufW": 877,
+  "ratio": 2.249,
+  "antialias": true,
+  "cores": 4,
+  "memory": null,
+  "stage": {
+   "stage": "webgl",
+   "tier": "mid",
+   "dpr": "2.25",
+   "dprTarget": "2.5",
+   "dprFloor": "2",
+   "loop": "live"
+  },
+  "bufferSteps": [
+   [
+    259,
+    975
+   ],
+   [
+    6093,
+    877
+   ]
+  ],
+  "slot": {
+   "x": 43.078125,
+   "y": 76,
+   "width": 303.828125,
+   "height": 303.828125
+  },
+  "crop": "docs/screenshots/phase-2/mobile-camera/after-iphone-like.png"
+ },
+ {
+  "profile": "android-mid",
+  "dpr": 2.625,
+  "cssW": 412,
+  "bufW": 1030,
+  "ratio": 2.5,
+  "antialias": true,
+  "cores": 8,
+  "memory": 4,
+  "stage": {
+   "stage": "webgl",
+   "tier": "mid",
+   "dpr": "2.5",
+   "dprTarget": "2.5",
+   "dprFloor": "2",
+   "loop": "live"
+  },
+  "bufferSteps": [
+   [
+    2512,
+    1030
+   ]
+  ],
+  "slot": {
+   "x": 41.296875,
+   "y": 76,
+   "width": 329.390625,
+   "height": 329.390625
+  },
+  "crop": "docs/screenshots/phase-2/mobile-camera/after-android-mid.png"
+ },
+ {
+  "profile": "android-high",
+  "dpr": 3.5,
+  "cssW": 412,
+  "bufW": 1030,
+  "ratio": 2.5,
+  "antialias": true,
+  "cores": 8,
+  "memory": 8,
+  "stage": {
+   "stage": "webgl",
+   "tier": "mid",
+   "dpr": "2.5",
+   "dprTarget": "2.5",
+   "dprFloor": "2",
+   "loop": "live"
+  },
+  "bufferSteps": [
+   [
+    251,
+    1030
+   ]
+  ],
+  "slot": {
+   "x": 41.296875,
+   "y": 76,
+   "width": 329.390625,
+   "height": 329.390625
+  },
+  "crop": "docs/screenshots/phase-2/mobile-camera/after-android-high.png"
+ }
+]

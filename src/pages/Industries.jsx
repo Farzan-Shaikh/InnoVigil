@@ -1,132 +1,158 @@
-import { useEffect, useRef, useState } from 'react';
 import Page from '../components/layout/Page.jsx';
 import PageHero from '../components/ui/PageHero.jsx';
 import Section from '../components/ui/Section.jsx';
-import Label from '../components/ui/Label.jsx';
+import Heading from '../components/ui/Heading.jsx';
+import Photo from '../components/ui/Photo.jsx';
 import ContactCTA from '../components/ui/ContactCTA.jsx';
+import { Arrow } from '../components/ui/ArrowLink.jsx';
+import { sentenceCase } from '../components/ui/sentenceCase.js';
 import Reveal from '../components/motion/Reveal.jsx';
-import BinaryReveal from '../components/motion/BinaryReveal.jsx';
+import MaskLines from '../components/motion/MaskLines.jsx';
 import { TransitionLink } from '../components/motion/PageTransition.jsx';
 import { industriesPage } from '../content/pages.js';
 import { industries } from '../content/industries.js';
 import { solutions } from '../content/solutions.js';
+import { featurePhotos, industryPhotos } from '../content/photography.js';
 
-const solutionTitle = Object.fromEntries(solutions.map((s) => [s.id, s.title]));
+const solutionTitle = Object.fromEntries(solutions.map((s) => [s.id, sentenceCase(s.title)]));
+const SPLIT = Math.ceil(industries.length / 2);
+
+/** Name, what security there is mostly about, why, and the solutions that apply. */
+function SectorText({ item }) {
+  return (
+    <>
+      <h3 id={`${item.id}-title`} className="type-heading text-heading-md text-ink">
+        {sentenceCase(item.title)}
+      </h3>
+      <p className="mt-3 text-[1.0625rem] font-medium leading-snug text-ink">{item.applications}</p>
+      {/* clear: on phones the description starts below the small photograph of a SectorCard. */}
+      <p className="clear-both mt-3 max-w-[34rem] text-muted text-pretty">{item.description}</p>
+      <p className="type-kicker mt-6 text-ink">{industriesPage.labels.solutions}</p>
+      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-0.5">
+        {item.relevantSolutions.map((id) => (
+          <li key={id}>
+            <TransitionLink
+              to={`/solutions#${id}`}
+              className="inline-flex min-h-10 items-center text-small text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-link hover:decoration-current"
+            >
+              {solutionTitle[id]}
+            </TransitionLink>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 /**
- * Sector list with a sticky counter (desktop) that decodes to the index of the
- * sector nearest the reading line.
+ * First group: photograph and text side by side, alternating sides from row to row.
+ * Phones: the photograph spans the shell, 100vw less two gutters of 0.8rem + 2.2vw.
  */
-function SectorList() {
-  const [active, setActive] = useState(0);
-  const listRef = useRef(null);
-
-  useEffect(() => {
-    const rows = Array.from(listRef.current?.querySelectorAll('[data-sector]') || []);
-    if (!rows.length || typeof IntersectionObserver !== 'function') return undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(Number(e.target.dataset.sector));
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    rows.forEach((r) => io.observe(r));
-    return () => io.disconnect();
-  }, []);
-
-  const current = industries[active];
+function SectorRow({ item, flip }) {
   return (
-    <Section theme="light" orbs="light" className="py-section" aria-labelledby="industries-list">
-      <div className="shell grid gap-y-12 lg:grid-cols-12 lg:gap-x-6">
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-[calc(var(--header-h)+3rem)]">
-            <Label index="01">
-              <span id="industries-list">{industriesPage.list.label}</span>
-            </Label>
-            <div aria-hidden="true" className="mt-10 hidden lg:block">
-              <BinaryReveal
-                key={current.id}
-                as="p"
-                text={current.index}
-                trigger="mount"
-                stagger={40}
-                scramble={220}
-                className="type-display text-[clamp(7rem,13vw,13rem)] leading-[0.8] tabular-nums"
-              />
-              <p className="type-label mt-6 text-steel">
-                {current.index} / {String(industries.length).padStart(2, '0')} · {current.title}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <ol ref={listRef} className="border-t border-line-ink-strong lg:col-span-8">
-          {industries.map((item, i) => (
-            <li key={item.id} id={item.id} data-sector={i} className="border-b border-line-ink-strong py-10 md:py-14">
-              <Reveal className="grid gap-y-6 md:grid-cols-8 md:gap-x-6">
-                {/* Title spans the row so long single words never collide with the text column. */}
-                <div className="md:col-span-8">
-                  <p className={`type-label tabular-nums transition-colors duration-500 ${active === i ? 'text-signal' : 'text-steel'}`}>
-                    Sector {item.index}
-                  </p>
-                  <h2 className="type-display mt-4 text-display-md">{item.title}</h2>
-                </div>
-                <div className="md:col-span-3">
-                  <p className="type-label text-ink-950/75">{item.applications}</p>
-                </div>
-                <div className="md:col-span-5">
-                  <p className="max-w-[34rem] text-small text-ink-950/75 text-pretty">{item.description}</p>
-                  <p className="type-label mt-6 text-steel">Relevant solutions</p>
-                  <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-                    {item.relevantSolutions.map((id) => (
-                      <li key={id}>
-                        <TransitionLink
-                          to={`/solutions#${id}`}
-                          className="inline-flex min-h-9 items-center text-small text-ink-950 underline decoration-ink-950/25 underline-offset-4 transition-colors hover:text-signal-ui hover:decoration-signal"
-                        >
-                          {solutionTitle[id]}
-                        </TransitionLink>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+    <article id={item.id} aria-labelledby={`${item.id}-title`} className="grid gap-y-6 md:grid-cols-12 md:gap-x-6">
+      <div className={flip ? 'md:col-span-6 md:col-start-7' : 'md:col-span-6'}>
+        <Photo id={industryPhotos[item.id]} aspect="3/2" sizes="(min-width: 1680px) 48rem, (min-width: 768px) 46vw, calc(95.6vw - 1.6rem)" />
       </div>
-    </Section>
+      <Reveal
+        className={`border-t border-line-ink-strong pt-6 md:col-span-6 md:row-start-1 md:self-center lg:col-span-5 ${
+          flip ? 'md:col-start-1' : 'md:col-start-7 lg:col-start-8'
+        }`}
+      >
+        <SectorText item={item} />
+      </Reveal>
+    </article>
+  );
+}
+
+/**
+ * Second group: a tighter grid with the photograph above the text. On phones
+ * the photograph becomes a small 4:3 picture beside the name, so this half of
+ * the list reads differently from the large rows above it.
+ */
+function SectorCard({ item, index }) {
+  return (
+    <article id={item.id} aria-labelledby={`${item.id}-title`} className="flow-root border-t border-line-ink-strong pt-6 sm:border-t-0 sm:pt-0">
+      <Photo
+        id={industryPhotos[item.id]}
+        aspect="4/3"
+        className="float-right mb-3 ml-4 w-24 xs:w-28 sm:float-none sm:mb-0 sm:ml-0 sm:aspect-[3/2] sm:w-auto"
+        sizes="(min-width: 1680px) 32rem, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, (min-width: 360px) 7rem, 6rem"
+      />
+      <Reveal delay={0.05 * (index % 3)} className="sm:pt-6">
+        <SectorText item={item} />
+      </Reveal>
+    </article>
   );
 }
 
 export default function Industries() {
   const h = industriesPage.hero;
+  const s = industriesPage.list;
   return (
     <Page route="/industries">
       <PageHero
-        index="00"
-        label={h.label}
         lines={h.lines}
         intro={h.intro}
         orbs="statement"
         aside={
-          <ul className="hidden border-t border-line lg:block" aria-label="Sectors">
-            {industries.map((item) => (
-              <li key={item.id} className="border-b border-line">
-                <TransitionLink
-                  to={`/industries#${item.id}`}
-                  className="group flex min-h-10 items-center justify-between gap-4 py-1.5 transition-colors hover:text-signal-ui"
-                >
-                  <span className="type-label tabular-nums text-steel group-hover:text-signal-ui">{item.index}</span>
-                  <span className="type-nav flex-1">{item.title}</span>
-                </TransitionLink>
-              </li>
-            ))}
-          </ul>
+          <nav aria-label="Sectors" className="hidden lg:block">
+            <ul className="border-t border-line">
+              {industries.map((item) => (
+                <li key={item.id} className="border-b border-line">
+                  <TransitionLink
+                    to={`/industries#${item.id}`}
+                    className="group flex min-h-10 items-center justify-between gap-4 py-1 text-small font-medium transition-colors hover:text-link"
+                  >
+                    {sentenceCase(item.title)}
+                    <Arrow className="h-2.5 rotate-90 opacity-40 transition-opacity group-hover:opacity-100" />
+                  </TransitionLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
         }
       />
-      <SectorList />
-      <ContactCTA index="02" />
+
+      {/* Full-bleed band below the hero; on phones it is part of the first screen, hence priority. */}
+      <Photo id={featurePhotos.industriesHero} aspect="16/9" priority sizes="100vw" />
+
+      <Section theme="light" orbs="light" className="pb-[clamp(4rem,2.5rem+5vw,8rem)] pt-section" aria-labelledby="industries-list">
+        <div className="shell">
+          <div className="grid gap-y-6 lg:grid-cols-12 lg:gap-x-6">
+            <Heading id="industries-list" text={s.title} className="md:max-w-[22ch] lg:col-span-7" />
+            <Reveal className="lg:col-span-4 lg:col-start-9 lg:self-end">
+              <p className="max-w-[30rem] text-muted text-pretty">{s.intro}</p>
+            </Reveal>
+          </div>
+          <div className="mt-14 space-y-16 md:mt-20 md:space-y-24">
+            {industries.slice(0, SPLIT).map((item, i) => (
+              <SectorRow key={item.id} item={item} flip={i % 2 === 1} />
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {/* A dark interlude halves the long list and restates how each design starts. */}
+      <Section as="div" theme="ink" className="py-[clamp(4rem,2.5rem+5vw,8rem)]">
+        <div className="shell">
+          <MaskLines
+            as="p"
+            lines={[industriesPage.interlude.title]}
+            className="type-heading text-heading-lg text-paper md:max-w-[26ch]"
+          />
+        </div>
+      </Section>
+
+      <Section theme="light" orbs="light" className="pb-section pt-[clamp(4rem,2.5rem+5vw,8rem)]" aria-label="More sectors">
+        <div className="shell grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-20">
+          {industries.slice(SPLIT).map((item, i) => (
+            <SectorCard key={item.id} item={item} index={i} />
+          ))}
+        </div>
+      </Section>
+
+      <ContactCTA />
     </Page>
   );
 }

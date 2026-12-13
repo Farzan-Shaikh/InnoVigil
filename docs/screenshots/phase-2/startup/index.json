@@ -1,0 +1,126 @@
+{
+ "desktop-static": {
+  "frames": 121,
+  "firstPaint": 328.291259765625,
+  "shots": {
+   "0": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-static-0.png",
+    "frameAt": 328,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "100": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-static-100.png",
+    "frameAt": 328,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "300": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-static-300.png",
+    "frameAt": 328,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "900": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-static-900.png",
+    "frameAt": 895,
+    "note": "on screen at this time"
+   },
+   "1600": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-static-1600.png",
+    "frameAt": 1595,
+    "note": "on screen at this time"
+   }
+  }
+ },
+ "desktop-webgl": {
+  "frames": 146,
+  "firstPaint": 410.955078125,
+  "shots": {
+   "0": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-webgl-0.png",
+    "frameAt": 411,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "100": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-webgl-100.png",
+    "frameAt": 411,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "300": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-webgl-300.png",
+    "frameAt": 411,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "900": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-webgl-900.png",
+    "frameAt": 894,
+    "note": "on screen at this time"
+   },
+   "1600": {
+    "file": "docs/screenshots/phase-2/startup/startup-desktop-webgl-1600.png",
+    "frameAt": 1578,
+    "note": "on screen at this time"
+   }
+  }
+ },
+ "mobile-static": {
+  "frames": 133,
+  "firstPaint": 424.261962890625,
+  "shots": {
+   "0": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-static-0.png",
+    "frameAt": 424,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "100": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-static-100.png",
+    "frameAt": 424,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "300": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-static-300.png",
+    "frameAt": 424,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "900": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-static-900.png",
+    "frameAt": 891,
+    "note": "on screen at this time"
+   },
+   "1600": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-static-1600.png",
+    "frameAt": 1591,
+    "note": "on screen at this time"
+   }
+  }
+ },
+ "mobile-webgl": {
+  "frames": 170,
+  "firstPaint": 459.73095703125,
+  "shots": {
+   "0": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-webgl-0.png",
+    "frameAt": 460,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "100": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-webgl-100.png",
+    "frameAt": 460,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "300": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-webgl-300.png",
+    "frameAt": 460,
+    "note": "nothing painted yet: first frame shown"
+   },
+   "900": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-webgl-900.png",
+    "frameAt": 893,
+    "note": "on screen at this time"
+   },
+   "1600": {
+    "file": "docs/screenshots/phase-2/startup/startup-mobile-webgl-1600.png",
+    "frameAt": 1593,
+    "note": "on screen at this time"
+   }
+  }
+ }
+}

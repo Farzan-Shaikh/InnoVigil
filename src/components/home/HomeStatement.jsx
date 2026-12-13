@@ -1,13 +1,12 @@
-import BinaryReveal from '../motion/BinaryReveal.jsx';
 import Reveal from '../motion/Reveal.jsx';
 import Section from '../ui/Section.jsx';
-import Label from '../ui/Label.jsx';
+import Heading from '../ui/Heading.jsx';
 import ArrowLink from '../ui/ArrowLink.jsx';
 import CameraSlot from './CameraSlot.jsx';
 import { home } from '../../content/pages.js';
 import { company } from '../../content/company.js';
 
-/** Company statement. On desktop the camera travels here and turns toward the text. */
+/** What the company does, in plain words. On desktop the camera travels here and turns toward the text. */
 export default function HomeStatement() {
   const s = home.statement;
   return (
@@ -16,25 +15,15 @@ export default function HomeStatement() {
         <div className="hidden lg:col-span-4 lg:block">
           <CameraSlot id="home-statement" options={{ yaw: -0.75, pitch: -0.08, fill: 0.88, light: 0.85 }} className="mt-10" />
         </div>
-        <div className="lg:col-span-8 lg:col-start-5">
-          <Label tone="signal">{s.tag}</Label>
-          <h2 id="statement-title" className="mt-8">
-            <BinaryReveal
-              lines={s.lines}
-              className="type-display text-display-lg"
-              accentClassName="text-signal"
-              stagger={18}
-              scramble={300}
-            />
-          </h2>
-          <div className="mt-12 grid gap-8 md:grid-cols-8 md:gap-6">
-            <Reveal className="md:col-span-5 md:col-start-4">
-              <p className="text-lede text-paper/75 text-pretty">{company.introduction}</p>
-              <ArrowLink to={s.link.to} className="mt-8">
-                {s.link.label}
-              </ArrowLink>
-            </Reveal>
-          </div>
+        <div className="lg:col-span-7 lg:col-start-6">
+          <Heading id="statement-title" text={s.title} size="lg" className="md:max-w-[22ch]" />
+          <Reveal className="mt-10 max-w-[40rem] md:mt-12">
+            {/* What the company is and what it brings together, in two sentences (the About page has the full introduction). */}
+            <p className="text-lede text-slate-300 text-pretty">{company.background[0]}</p>
+            <ArrowLink to={s.link.to} className="mt-8">
+              {s.link.label}
+            </ArrowLink>
+          </Reveal>
         </div>
       </div>
     </Section>

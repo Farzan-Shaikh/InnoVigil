@@ -13,13 +13,21 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --header-h: var(--spacing-header);
+    /* Header bar height (4rem on phones, 4.75rem from md) plus the top safe
+       area, so fixed-header offsets also clear a notch or status bar. */
+    --header-h: 4rem;
+    --header-safe: calc(var(--header-h) + env(safe-area-inset-top, 0px));
     --page-bg: var(--color-navy-950);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
+  }
+  @media (min-width: 48rem) {
+    :root {
+      --header-h: var(--spacing-header);
+    }
   }
 
   html {
@@ -121,8 +129,8 @@
   --theme-accent: var(--color-gold-500);
   --theme-link: var(--color-blue-300);
   --theme-focus: var(--color-gold-300);
-  /* Phase-1 alias, removed after migration. */
-  --signal-text: var(--color-gold-500);
+  /* Supporting graphics (list markers): blue, never red. */
+  --theme-graphic: var(--color-blue-300);
 }
 [data-theme='light'] {
   color-scheme: light;
@@ -130,16 +138,43 @@
   --theme-accent: var(--color-navy-700);
   --theme-link: var(--color-blue-600);
   --theme-focus: var(--color-blue-600);
-  --color-steel: var(--color-slate-600);
-  --signal-text: var(--color-navy-700);
+  --theme-graphic: var(--color-blue-600);
 }
 [data-theme='dark'] {
   color-scheme: dark;
 }
-.type-label.text-signal,
-.type-label .text-signal,
-.type-nav.text-signal {
-  color: var(--signal-text);
+
+/*
+ * Native <select> and <option>. The control stays native (keyboard, screen
+ * readers, phone pickers), but its colours are never left to the UA: the
+ * popup is drawn from the element's color-scheme (set per section above) and
+ * these explicit option colours, so options are readable in every engine
+ * even if a select ends up in a section with a different scheme.
+ */
+:root,
+[data-theme='dark'] {
+  --option-fg: var(--color-paper);
+  --option-bg: var(--color-navy-900);
+  --option-checked-bg: var(--color-navy-800);
+  --option-disabled-fg: var(--color-slate-400);
+}
+[data-theme='light'] {
+  --option-fg: var(--color-ink);
+  --option-bg: var(--color-white);
+  --option-checked-bg: var(--color-paper-200);
+  --option-disabled-fg: var(--color-slate-600);
+}
+select option,
+select optgroup {
+  color: var(--option-fg);
+  background-color: var(--option-bg);
+}
+select option:checked {
+  color: var(--option-fg);
+  background-color: var(--option-checked-bg);
+}
+select option:disabled {
+  color: var(--option-disabled-fg);
 }
 
 @layer components {
@@ -183,15 +218,7 @@
     letter-spacing: 0.01em;
   }
 
-  .type-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    font-weight: 400;
-  }
-
+  /* Short uppercase navigation labels (header nav only). */
   .type-nav {
     font-family: var(--font-display);
     font-size: 0.8rem;
@@ -205,7 +232,9 @@
     width: 100%;
     max-width: var(--container-site);
     margin-inline: auto;
-    padding-inline: var(--spacing-gutter);
+    /* viewport-fit=cover: keep content clear of notches in landscape. */
+    padding-left: max(var(--spacing-gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--spacing-gutter), env(safe-area-inset-right, 0px));
   }
 
   /* Frosted off-white surface: the navy orbs remain visible as soft shapes behind it. */
@@ -219,11 +248,6 @@
     .surface-light {
       background: var(--color-paper);
     }
-  }
-
-  /* Opaque dark band, a step lighter than the page. */
-  .surface-ink {
-    background: var(--color-navy-900);
   }
 
   .sr-only {
@@ -285,6 +309,26 @@ footer {
 }
 .iv-fade-in {
   animation: iv-fade-in 0.6s var(--ease-out-expo) both;
+}
+
+/* Mobile menu links: a short rise on open (instant with reduced motion). */
+@keyframes iv-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.75rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.iv-rise {
+  animation: iv-rise 0.7s var(--ease-out-expo) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iv-rise {
+    animation: none;
+  }
 }
 
 @layer utilities {

@@ -3,10 +3,15 @@ import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 
 /*
- * Red ring + dot that trail the native cursor (which stays visible).
- * Rendered only for fine hover-capable pointers without reduced motion.
- * Movement is written straight to transforms inside one rAF loop that pauses
- * once the ring has caught up with an idle pointer.
+ * Gold ring + dot that trail the native cursor (which always stays visible).
+ * Rendered only for fine hover-capable pointers without reduced motion, and
+ * never intercepts pointer events.
+ *
+ * Legibility: the colour follows the section under the pointer
+ * ([data-theme]): metallic gold (gold-500) on navy, the deeper gold-700
+ * (4.8:1 on paper) on off-white sections. Movement is written straight to
+ * transforms inside one rAF loop that pauses once the ring has caught up with
+ * an idle pointer.
  */
 
 const LINK_SELECTOR = 'a, button, [role="button"], input, textarea, select, label, [data-cursor="link"]';
@@ -14,8 +19,11 @@ const LERP = 0.18; // per 60 Hz frame
 const RING = 34;
 const RING_LINK = Math.round(RING * 1.7);
 const RING_LABEL = 84;
-const SIGNAL = 'var(--color-signal, #e50920)';
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const TONES = {
+  dark: 'var(--color-gold-500, #d4a437)',
+  light: 'var(--color-gold-700, #8a6a1c)',
+};
 
 const S_ROOT = {
   position: 'fixed',
@@ -26,7 +34,8 @@ const S_ROOT = {
   zIndex: 90,
   pointerEvents: 'none',
   opacity: 0,
-  transition: 'opacity 0.25s ease',
+  color: TONES.dark,
+  transition: 'opacity 0.25s ease, color 0.3s ease',
 };
 const S_FOLLOW = { position: 'absolute', left: 0, top: 0, willChange: 'transform' };
 const S_RING = {
@@ -36,7 +45,7 @@ const S_RING = {
   width: RING,
   height: RING,
   transform: 'translate(-50%, -50%)',
-  border: `1px solid ${SIGNAL}`,
+  border: '1px solid currentColor',
   borderRadius: '50%',
   boxSizing: 'border-box',
   display: 'flex',
@@ -45,16 +54,16 @@ const S_RING = {
   backgroundColor: 'transparent',
   transition: `width 0.45s ${EASE}, height 0.45s ${EASE}, background-color 0.3s ease`,
 };
-// Labelled state gets a dark fill so the label stays legible over any content.
-const LABEL_FILL = 'rgb(17 18 16 / 0.82)';
+// Labelled state gets a navy fill so the label stays legible over any content.
+const LABEL_FILL = 'rgb(6 21 46 / 0.86)';
 const S_LABEL = {
-  fontFamily: 'var(--font-mono, ui-monospace, monospace)',
-  fontSize: 10,
+  fontFamily: 'var(--font-sans, Arial, sans-serif)',
+  fontSize: 11,
+  fontWeight: 600,
   lineHeight: 1,
-  letterSpacing: '0.12em',
-  textTransform: 'uppercase',
+  letterSpacing: '0.06em',
   whiteSpace: 'nowrap',
-  color: 'var(--color-paper, #f5f5f2)',
+  color: 'var(--color-paper, #f7f8fc)',
   opacity: 0,
   transition: 'opacity 0.2s ease',
 };
@@ -65,7 +74,7 @@ const S_DOT = {
   width: 4,
   height: 4,
   borderRadius: '50%',
-  background: SIGNAL,
+  background: 'currentColor',
   transition: `transform 0.35s ${EASE}`,
 };
 
@@ -81,6 +90,12 @@ function resolveState(target) {
   const labelled = hit.closest('[data-cursor-label]');
   if (labelled) return { kind: 'label', label: labelled.getAttribute('data-cursor-label') || '' };
   return { kind: 'link', label: '' };
+}
+
+/** 'light' over off-white sections (and the light header), otherwise 'dark'. */
+function resolveTone(target) {
+  const el = target instanceof Element ? target : null;
+  return el?.closest('[data-theme]')?.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
 function CursorLayer() {
@@ -105,16 +120,25 @@ function CursorLayer() {
     let rx = 0;
     let ry = 0;
     let raf = 0;
+    let toneRaf = 0;
     let last = 0;
     let seen = false;
     let visible = false;
     let kind = 'default';
     let labelText = '';
+    let tone = 'dark';
 
     const setVisible = (on) => {
       if (visible === on) return;
       visible = on;
       root.style.opacity = on && kind !== 'hide' ? '1' : '0';
+    };
+
+    const applyTone = (next) => {
+      if (next === tone) return;
+      tone = next;
+      root.style.color = TONES[next];
+      root.dataset.tone = next;
     };
 
     const applyKind = (next, text) => {
@@ -166,6 +190,7 @@ function CursorLayer() {
         ry = my;
         const first = resolveState(e.target);
         applyKind(first.kind, first.label);
+        applyTone(resolveTone(e.target));
       }
       setVisible(true);
       wake();
@@ -173,26 +198,38 @@ function CursorLayer() {
     const onOver = (e) => {
       const next = resolveState(e.target);
       applyKind(next.kind, next.label);
+      applyTone(resolveTone(e.target));
+    };
+    // Content scrolls under a resting pointer: re-check the section below it.
+    const onScroll = () => {
+      if (!seen || toneRaf) return;
+      toneRaf = requestAnimationFrame(() => {
+        toneRaf = 0;
+        applyTone(resolveTone(document.elementFromPoint(mx, my)));
+      });
     };
     const onLeave = () => setVisible(false);
 
     const html = document.documentElement;
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerover', onOver, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     html.addEventListener('mouseleave', onLeave);
     window.addEventListener('blur', onLeave);
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      if (toneRaf) cancelAnimationFrame(toneRaf);
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerover', onOver);
+      window.removeEventListener('scroll', onScroll);
       html.removeEventListener('mouseleave', onLeave);
       window.removeEventListener('blur', onLeave);
     };
   }, []);
 
   return (
-    <div ref={rootRef} aria-hidden="true" data-cursor-root="" data-state="default" style={S_ROOT}>
+    <div ref={rootRef} aria-hidden="true" data-cursor-root="" data-state="default" data-tone="dark" style={S_ROOT}>
       <div ref={ringFollowRef} style={S_FOLLOW}>
         <div ref={ringRef} style={S_RING}>
           <span ref={labelRef} style={S_LABEL} />

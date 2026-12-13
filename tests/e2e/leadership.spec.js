@@ -1,9 +1,13 @@
 // Founder portraits, names, designations and verbatim biographies.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { leaders } from '../../src/content/leadership.js';
 import { open } from './helpers.js';
 
 const article = (page, leader) => page.locator(`main article[aria-labelledby="${leader.id}-name"]`);
+
+// publication.js reads import.meta.env, so it cannot be imported here; read the flag from source.
+const TREATMENT = readFileSync(new URL('../../src/content/publication.js', import.meta.url), 'utf8').match(/portraitTreatment:\s*'(\w+)'/)?.[1];
 
 test.describe('leadership (desktop 1440x900)', () => {
   for (const leader of leaders) {
@@ -45,14 +49,56 @@ test.describe('leadership (desktop 1440x900)', () => {
     });
   }
 
-  test('hover on a portrait removes the greyscale treatment (fine pointer)', async ({ page }) => {
+  test(`portraits follow publication.flags.portraitTreatment ('${TREATMENT}')`, async ({ page }) => {
+    expect(['colour', 'mono']).toContain(TREATMENT);
     await open(page, '/leadership');
-    const img = article(page, leaders[0]).locator('img');
-    await img.scrollIntoViewIfNeeded();
-    const before = await img.evaluate((el) => getComputedStyle(el).filter);
-    expect(before).toMatch(/grayscale\(1\)/);
-    await img.hover();
-    await expect.poll(() => img.evaluate((el) => getComputedStyle(el).filter), { timeout: 3_000 }).not.toMatch(/grayscale\(1\)/);
+    await page.mouse.move(1, 1); // keep the pointer off the portraits while reading the resting state
+    for (const leader of leaders) {
+      const img = article(page, leader).locator('img');
+      await img.scrollIntoViewIfNeeded();
+      const filter = await img.evaluate((el) => getComputedStyle(el).filter);
+      if (TREATMENT === 'colour') expect(filter, `${leader.name}: full colour, no filter`).toBe('none');
+      else expect(filter, `${leader.name}: greyscale`).toMatch(/grayscale\(1\)/);
+    }
+    if (TREATMENT === 'mono') {
+      // The reversible greyscale lifts on hover for fine pointers.
+      const img = article(page, leaders[0]).locator('img');
+      await img.scrollIntoViewIfNeeded();
+      await img.hover();
+      await expect.poll(() => img.evaluate((el) => getComputedStyle(el).filter), { timeout: 3_000 }).not.toMatch(/grayscale\(1\)/);
+    }
+  });
+
+  test('both founders share one surface theme and the same portrait size', async ({ page }) => {
+    await open(page, '/leadership');
+    const facts = [];
+    for (const leader of leaders) {
+      const a = article(page, leader);
+      await a.scrollIntoViewIfNeeded();
+      facts.push(
+        await a.evaluate((el) => {
+          const img = el.querySelector('img');
+          return {
+            theme: el.closest('[data-theme]')?.dataset.theme,
+            w: Math.round(img.offsetWidth),
+            h: Math.round(img.offsetHeight),
+            treatment: img.closest('[data-treatment]')?.dataset.treatment,
+          };
+        }),
+      );
+    }
+    expect(facts[0].theme).toBeTruthy();
+    expect(facts[1].theme).toBe(facts[0].theme);
+    expect(facts[1].w).toBe(facts[0].w);
+    expect(facts[1].h).toBe(facts[0].h);
+    expect(facts[1].treatment).toBe(facts[0].treatment);
+  });
+
+  test('no figure captions or founder index labels', async ({ page }) => {
+    await open(page, '/leadership');
+    const text = await page.locator('main').innerText();
+    expect(text).not.toMatch(/\bFig\.\s*\d/i);
+    expect(text).not.toMatch(/\bF[12]\b/);
   });
 });
 
@@ -85,7 +131,7 @@ test.describe('leadership (phone 390x844)', () => {
       const box = await img.evaluate((el) => ({ w: el.offsetWidth, h: el.offsetHeight, fit: getComputedStyle(el).objectFit }));
       expect(box.fit).toBe('cover');
       expect(Math.abs(box.w / box.h - 0.8)).toBeLessThan(0.02);
-      // Touch devices keep the monochrome treatment (no hover to reveal colour) and that is by design.
+      if (TREATMENT === 'colour') expect(await img.evaluate((el) => getComputedStyle(el).filter)).toBe('none');
     });
   }
 });

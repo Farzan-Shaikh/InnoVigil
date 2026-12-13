@@ -1,133 +1,161 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { EMBLEM_VIEWBOX, emblemParts } from '../brand/emblem.js';
-import { colors } from '../design/tokens.js';
 import { appStore } from '../lib/store.js';
 import { getAnchors } from './anchors.js';
+import { crestReliefParts, reliefExtent } from './crestGeometry.js';
 import { easeOutCubic, rectToWorld } from './frame.js';
 
 /*
- * Cinematic 3D emblem, extruded from the same path data as the flat SVG logo
- * (src/brand/emblem.js). Brushed titanium shield band, satin paper-white IV and
- * a red glass lens, following docs/BRAND.md (no swoosh, red only in the lens).
- * A cool rim light keeps the silhouette legible on charcoal.
- * Shown at 'emblem' anchors (startup sequence, About hero).
+ * Cinematic 3D crest: the recreated InnoVigil logo (src/brand/crest.js) as an
+ * enamelled, metal-struck badge (geometry in src/three/crestGeometry.js),
+ * shown at 'emblem' anchors (startup sequence, About hero).
+ *
+ * Polished gold (border, V, ring), blue enamel (shield facets, ring edge and
+ * back face), brushed silver (I, camera) and dark lens glass. The crest has its
+ * own small reflection studio (a soft key in front, strip lights at the sides,
+ * a faint gold kick) so the metal reads bright on the navy page without
+ * changing the shared studio that lights the CCTV model and the orbs.
+ *
+ * Motion is slow: a short entrance turn, then a gentle sway. Reduced motion
+ * shows the crest at rest, turned slightly so the relief is visible.
  */
 
-/** Parses an absolute M/L/C/Z path (y-down) into THREE.Shapes (y-up, centred). */
-function pathToShapes(d, cx, cy) {
-  const tokens = d.match(/[MLCZ]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi) || [];
-  const shapes = [];
-  let shape = null;
-  let i = 0;
-  const num = () => Number(tokens[i++]);
-  const pt = () => {
-    const x = num() - cx;
-    const y = -(num() - cy);
-    return [x, y];
+const MOTION = {
+  rest: { yaw: -0.08, pitch: 0.03 },
+  sway: { yaw: 0.2, yawSpeed: 0.27, pitch: 0.045, pitchSpeed: 0.19 },
+  entrance: { yaw: -0.85, seconds: 1.9 },
+};
+
+/** Reflection studio for the crest's metals, rendered once into a PMREM. */
+function createCrestEnvironment(gl) {
+  const scene = new THREE.Scene();
+  // Deep navy surround: unlit reflections read as navy rather than black.
+  scene.background = new THREE.Color('#0b1830');
+  const plane = new THREE.PlaneGeometry(1, 1);
+  const created = [];
+  const panel = (color, intensity, [w, h], position) => {
+    const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(plane, material);
+    mesh.scale.set(w, h, 1);
+    mesh.position.set(...position);
+    mesh.lookAt(0, 0, 0);
+    scene.add(mesh);
+    created.push(material);
   };
-  while (i < tokens.length) {
-    const cmd = tokens[i++];
-    if (cmd === 'M') {
-      shape = new THREE.Shape();
-      shapes.push(shape);
-      shape.moveTo(...pt());
-    } else if (cmd === 'L') {
-      shape.lineTo(...pt());
-    } else if (cmd === 'C') {
-      const [x1, y1] = pt();
-      const [x2, y2] = pt();
-      const [x, y] = pt();
-      shape.bezierCurveTo(x1, y1, x2, y2, x, y);
-    } else if (cmd === 'Z' || cmd === 'z') {
-      shape?.closePath();
-    }
-  }
-  return shapes;
+  // Key softbox in front, wide enough that the flat gold faces keep reflecting
+  // it through the whole sway; a dimmer surround softens its edge.
+  panel('#fff4e2', 1.15, [11, 5], [-1.2, 1.2, 7.5]);
+  panel('#e9eef7', 0.32, [18, 9], [0, 0, 9]);
+  panel('#dce7f6', 0.45, [9, 3], [3.5, -3.6, 6.5]); // cool fill, in front and low right
+  panel('#ffffff', 2, [12, 5], [0, 8, 1]); // overhead: top bevels
+  panel('#fff0dc', 2.4, [1.2, 11], [-8, 0.5, 2.5]); // warm strip, left edges
+  panel('#d6e4f7', 1.5, [1.2, 11], [8, 0, 2]); // cool strip, right edges
+  panel('#e5c77d', 1.8, [7, 0.7], [5.5, -2.5, -5]); // gold kick, low right behind
+  const pmrem = new THREE.PMREMGenerator(gl);
+  const target = pmrem.fromScene(scene, 0.03, 0.1, 100, { size: 256 });
+  pmrem.dispose();
+  plane.dispose();
+  created.forEach((m) => m.dispose());
+  return target;
 }
 
-function buildEmblemGeometry() {
-  const cx = EMBLEM_VIEWBOX.width / 2;
-  const cy = EMBLEM_VIEWBOX.height / 2;
-  const extrude = (shapes, depth, bevel) =>
-    new THREE.ExtrudeGeometry(shapes, {
-      depth,
-      bevelEnabled: true,
-      bevelThickness: bevel,
-      bevelSize: bevel * 0.8,
-      bevelSegments: 4,
-      curveSegments: 28,
-    });
+function createMaterials() {
+  // Always in the transparent pass, so the fade never triggers a program switch.
+  const physical = (options) => new THREE.MeshPhysicalMaterial({ vertexColors: true, transparent: true, ...options });
+  return {
+    gold: physical({ metalness: 0.85, roughness: 0.22, clearcoat: 0.2, clearcoatRoughness: 0.16, envMapIntensity: 1.9 }),
+    // Low reflection strength: the softbox that makes the gold bright would
+    // otherwise lay a grey veil over the deep blues.
+    enamel: physical({ metalness: 0.05, roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.08, envMapIntensity: 0.35 }),
+    silver: physical({
+      metalness: 0.8,
+      roughness: 0.3,
+      anisotropy: 0.55,
+      anisotropyRotation: Math.PI / 2,
+      clearcoat: 0.25,
+      clearcoatRoughness: 0.2,
+      envMapIntensity: 1.35,
+    }),
+    camera: physical({ metalness: 0.45, roughness: 0.34, anisotropy: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.14, envMapIntensity: 1.25 }),
+    glass: physical({ metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.8 }),
+    iris: physical({ metalness: 0.2, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4 }),
+    // The logo's painted glint: unlit, so it stays white.
+    glint: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, toneMapped: false }),
+    // Writes depth only: cuts the thin gap between the ring and the shield.
+    occluder: new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true }),
+  };
+}
 
-  const shield = extrude(pathToShapes(emblemParts.shield, cx, cy), 9, 1.6);
-  shield.translate(0, 0, -4.5);
-  const letters = extrude(
-    [...pathToShapes(emblemParts.letterI, cx, cy), ...pathToShapes(emblemParts.letterV, cx, cy)],
-    12,
-    1.2,
-  );
-  letters.translate(0, 0, -6);
-  const lensShape = new THREE.Shape();
-  const { cx: lx, cy: ly, r } = emblemParts.lens;
-  lensShape.absarc(lx - cx, -(ly - cy), r, 0, Math.PI * 2, false);
-  const lens = extrude([lensShape], 10, 2.2);
-  lens.translate(0, 0, -5);
-  return { shield, letters, lens, radius: Math.hypot(EMBLEM_VIEWBOX.width, EMBLEM_VIEWBOX.height) / 2 };
+/**
+ * Builds the crest a part at a time in idle callbacks, so a cold start never
+ * blocks the startup animation for long. Returns null until it is complete.
+ */
+function useCrestRelief() {
+  const [relief, setRelief] = useState(null);
+  useEffect(() => {
+    const steps = crestReliefParts();
+    const parts = [];
+    let cancelled = false;
+    let handle = 0;
+    // Each callback works for its idle time, but at least ~8 ms, so a busy main
+    // thread (slow GPU, startup animation) still finishes the crest in a few frames.
+    const idle = window.requestIdleCallback
+      ? (cb) => window.requestIdleCallback(cb, { timeout: 60 })
+      : (cb) => window.setTimeout(() => cb({ timeRemaining: () => 0 }), 16);
+    const cancelIdle = window.cancelIdleCallback ? (h) => window.cancelIdleCallback(h) : (h) => window.clearTimeout(h);
+    const work = (deadline) => {
+      if (cancelled) return;
+      const until = performance.now() + Math.max(8, deadline.timeRemaining() - 2);
+      do {
+        const next = steps.next();
+        if (next.done) {
+          setRelief({ parts, ...reliefExtent(parts) });
+          // The flat emblems (startup, EmblemSlot) give way only once the crest exists.
+          appStore.set({ crest: 'ready' });
+          return;
+        }
+        parts.push(next.value);
+      } while (performance.now() < until);
+      handle = idle(work);
+    };
+    handle = idle(work);
+    return () => {
+      cancelled = true;
+      cancelIdle(handle);
+      appStore.set({ crest: 'idle' });
+      parts.forEach((p) => p.geometry.dispose());
+    };
+  }, []);
+  return relief;
 }
 
 export default function Emblem3D({ reduced }) {
+  const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
-  const geo = useMemo(() => buildEmblemGeometry(), []);
-  const mats = useMemo(() => {
-    const set = {
-      // Not fully metallic: a pure mirror only reflects the dark studio and
-      // reads as black on charcoal; a diffuse share keeps it titanium-grey.
-      titanium: new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color('#b9bcc0'),
-        metalness: 0.78,
-        roughness: 0.34,
-        anisotropy: 0.6,
-        anisotropyRotation: Math.PI / 2,
-        clearcoat: 0.4,
-        clearcoatRoughness: 0.2,
-        envMapIntensity: 1.35,
-      }),
-      // Mostly dielectric so the letters keep their paper-white body colour
-      // instead of mirroring the dark studio.
-      satin: new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(colors.paper),
-        metalness: 0.1,
-        roughness: 0.42,
-        clearcoat: 0.5,
-        clearcoatRoughness: 0.25,
-        envMapIntensity: 1.4,
-        emissive: new THREE.Color(colors.paper),
-        emissiveIntensity: 0.08,
-      }),
-      lens: new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color(colors.gold500),
-        emissive: new THREE.Color(colors.gold500),
-        emissiveIntensity: 0.55,
-        roughness: 0.12,
-        metalness: 0.1,
-        clearcoat: 1,
-        clearcoatRoughness: 0.05,
-      }),
-    };
-    // Always in the transparent pass so the fade never triggers a program switch.
-    for (const m of Object.values(set)) m.transparent = true;
-    return set;
-  }, []);
+  const relief = useCrestRelief();
+  const mats = useMemo(() => createMaterials(), []);
+  const metals = useMemo(() => Object.values(mats).filter((m) => m.isMeshPhysicalMaterial), [mats]);
 
-  useEffect(
-    () => () => {
-      for (const key of ['shield', 'letters', 'lens']) geo[key].dispose();
-      Object.values(mats).forEach((m) => m.dispose());
-    },
-    [geo, mats],
-  );
+  useEffect(() => {
+    // DEV only: live material tuning from the console or a capture script.
+    if (import.meta.env.DEV) window.__ivCrestMaterials = mats;
+    return () => Object.values(mats).forEach((m) => m.dispose());
+  }, [mats]);
+
+  // The crest's own reflection studio (see createCrestEnvironment).
+  useEffect(() => {
+    const target = createCrestEnvironment(gl);
+    for (const m of metals) {
+      m.envMap = target.texture;
+      m.needsUpdate = true;
+    }
+    return () => {
+      for (const m of metals) m.envMap = null;
+      target.dispose();
+    };
+  }, [gl, metals]);
 
   const root = useRef(null);
   const spin = useRef(null);
@@ -143,18 +171,20 @@ export default function Emblem3D({ reduced }) {
     const L = live.current;
     const { intro, introEmblem } = appStore.get();
 
-    // Use the first emblem anchor that is on screen.
+    // Use the first emblem anchor that is on screen (once the crest is built).
     let target = null;
     let rect = null;
-    for (const a of getAnchors('emblem')) {
-      // The startup anchor counts only while the sequence asks for the emblem;
-      // page anchors only once the page is visible.
-      if (a.options.intro ? !(introEmblem && intro === 'playing') : intro !== 'done') continue;
-      const r = a.el.getBoundingClientRect();
-      if (r.bottom > -r.height * 0.5 && r.top < size.height + r.height * 0.5 && r.width > 0) {
-        target = a;
-        rect = r;
-        break;
+    if (relief) {
+      for (const a of getAnchors('emblem')) {
+        // The startup anchor counts only while the sequence asks for the emblem;
+        // page anchors only once the page is visible.
+        if (a.options.intro ? !(introEmblem && intro === 'playing') : intro !== 'done') continue;
+        const r = a.el.getBoundingClientRect();
+        if (r.bottom > -r.height * 0.5 && r.top < size.height + r.height * 0.5 && r.width > 0) {
+          target = a;
+          rect = r;
+          break;
+        }
       }
     }
 
@@ -174,8 +204,9 @@ export default function Emblem3D({ reduced }) {
     g.visible = true;
 
     if (rect) {
+      // `fill`: share of the slot the crest's bounding box fills (contain).
       const w = rectToWorld(rect, size, camera, 0);
-      const s = (Math.min(w.w, w.h) * (target.options.fill ?? 0.9)) / 2 / geo.radius;
+      const s = (target.options.fill ?? 0.72) * Math.min(w.w / relief.width, w.h / relief.height);
       if (!L.ready) Object.assign(L, { x: w.x, y: w.y, s, ready: true });
       L.x = THREE.MathUtils.damp(L.x, w.x, 10, dt);
       L.y = THREE.MathUtils.damp(L.y, w.y, 10, dt);
@@ -184,41 +215,49 @@ export default function Emblem3D({ reduced }) {
 
     const a = easeOutCubic(L.appear);
     g.position.set(L.x, L.y, 0);
-    g.scale.setScalar(Math.max(0.0001, L.s * (0.86 + 0.14 * a)));
+    g.scale.setScalar(Math.max(0.0001, L.s * (0.88 + 0.12 * a)));
 
-    const age = t - L.born;
-    const sweep = reduced ? 0 : (1 - easeOutCubic(Math.min(1, age / 1.6))) * -1.1;
-    const idle = reduced ? 0 : Math.sin(t * 0.45) * 0.32;
-    spin.current.rotation.set(reduced ? 0 : Math.sin(t * 0.33) * 0.06, idle + sweep, 0);
+    const { rest, sway, entrance } = MOTION;
+    // DEV only: window.__ivCrestPose = { yaw, pitch } freezes the crest for look development.
+    const pose = import.meta.env.DEV ? window.__ivCrestPose : null;
+    if (pose) spin.current.rotation.set(pose.pitch ?? 0, pose.yaw ?? 0, 0);
+    else if (reduced) spin.current.rotation.set(rest.pitch, rest.yaw, 0);
+    else {
+      const age = t - L.born;
+      const turn = (1 - easeOutCubic(Math.min(1, age / entrance.seconds))) * entrance.yaw;
+      spin.current.rotation.set(
+        rest.pitch + Math.sin(t * sway.pitchSpeed) * sway.pitch,
+        rest.yaw + Math.sin(t * sway.yawSpeed) * sway.yaw + turn,
+        0,
+      );
+    }
 
-    // Rim light from upper right and behind, scaled to the emblem's size.
+    // Lights scaled to the crest's size: a warm key from the upper left front
+    // and a cool rim from the upper right, behind.
+    const radius = (Math.hypot(relief?.width ?? 0, relief?.height ?? 0) / 2) * L.s;
     if (rim.current) {
-      const radius = geo.radius * L.s;
       rim.current.position.set(L.x + radius * 1.4, L.y + radius * 1.2, -radius * 1.1);
       rim.current.distance = radius * 6;
-      rim.current.intensity = 14 * a * radius * radius;
+      rim.current.intensity = 12 * a * radius * radius;
     }
-    // Soft key light from the upper left front, aimed at the emblem.
     if (key.current) {
-      const radius = geo.radius * L.s;
       key.current.position.set(L.x - radius * 2, L.y + radius * 2.5, radius * 4);
       key.current.target.position.set(L.x, L.y, 0);
       key.current.target.updateMatrixWorld();
-      key.current.intensity = 2.4 * a;
+      key.current.intensity = 1.6 * a;
     }
-    mats.lens.emissiveIntensity = reduced ? 0.6 : 0.45 + Math.sin(t * 2.2) * 0.2;
     for (const m of Object.values(mats)) m.opacity = a;
   });
 
   return (
     <>
       <pointLight ref={rim} intensity={0} decay={1.2} color="#e6eef7" />
-      <directionalLight ref={key} intensity={0} color="#f6f3ec" />
+      <directionalLight ref={key} intensity={0} color="#fff3e4" />
       <group ref={root} visible={false}>
         <group ref={spin}>
-          <mesh geometry={geo.shield} material={mats.titanium} />
-          <mesh geometry={geo.letters} material={mats.satin} />
-          <mesh geometry={geo.lens} material={mats.lens} />
+          {relief?.parts.map((p) => (
+            <mesh key={p.part} geometry={p.geometry} material={mats[p.material]} renderOrder={p.renderOrder} frustumCulled={false} />
+          ))}
         </group>
       </group>
     </>

@@ -1,0 +1,116 @@
+{
+  "$comment": "Candidate brands and associations from the draft company profile. NOT shipped: nothing in src/ imports this file. Do not copy an entry into src/content/brands.js until its relationship, wording and logo permission are confirmed (checklist: brand-portfolio).",
+  "status": "withheld",
+  "source": "references/InnoVigil_Company_Profile.pdf, section 7 (Proposed brand portfolio and associations), draft for verification",
+  "sourceCaveat": "All associations and OEM authorisations require confirmation before being represented as formal partnerships.",
+  "recorded": "2026-12-13",
+  "requiredBeforePublication": [
+    "The actual relationship for each brand: authorised-partner, distributor, system-integrator, products-supplied or technology-used",
+    "The exact relationship wording the client approves for the website",
+    "Written permission to show the brand's logo, with the logo file supplied by the client or the brand",
+    "Client approval: name, date and the person approving"
+  ],
+  "entries": [
+    {
+      "id": "zicom",
+      "name": "Zicom",
+      "profileCategories": ["CCTV", "Structured cabling"],
+      "relationship": null,
+      "relationshipLabel": null,
+      "logo": null,
+      "logoPermission": { "granted": false, "source": null },
+      "approval": { "status": "pending", "approvedBy": null, "date": null }
+    },
+    {
+      "id": "infinova",
+      "name": "Infinova",
+      "profileCategories": ["CCTV", "Structured cabling"],
+      "relationship": null,
+      "relationshipLabel": null,
+      "logo": null,
+      "logoPermission": { "granted": false, "source": null },
+      "approval": { "status": "pending", "approvedBy": null, "date": null }
+    },
+    {
+      "id": "matrix",
+      "name": "Matrix",
+      "profileCategories": ["CCTV", "Access control"],
+      "relationship": null,
+      "relationshipLabel": null,
+      "logo": null,
+      "logoPermission": { "granted": false, "source": null },
+      "approval": { "status": "pending", "approvedBy": null, "date": null }
+    },
+    {
+      "id": "sparsh",
+      "name": "Sparsh",
+      "profileCategories": ["CCTV"],
+      "relationship": null,
+      "relationshipLabel": null,
+      "logo": null,
+      "logoPermission": { "granted": false, "source": null },
+      "approval": { "status": "pending", "approvedBy": null, "date": null }
+    },
+    {
+      "id": "att",
+      "name": "AT&T",
+      "profileCategories": ["Structured cabling"],
+      "relationship": null,
+      "relationshipLabel": null,
+      "logo": null,
+      "logoPermission": { "granted": false, "source": null },
+      "approval": { "status": "pending", "approvedBy": null, "date": null }
+    },
+    {
+      "id": "honeywell",
+      "name": "Honeywell",
+      "profileCategories": ["Structured cabling"],
+      "relationship": null,
+      "relationshipLabel": null,
+      "logo": null,
+      "logoPermission": { "granted": false, "source": null },
+      "approval": { "status": "pending", "approvedBy": null, "date": null }
+    },
+    {
+      "id": "ravel",
+      "name": "Ravel",
+      "profileCategories": ["Fire and life safety"],
+      "relationship": null,
+      "relationshipLabel": null,
+      "logo": null,
+      "logoPermission": { "granted": false, "source": null },
+      "approval": { "status": "pending", "approvedBy": null, "date": null }
+    },
+    {
+      "id": "securitron",
+      "name": "Securitron",
+      "profileCategories": ["Fire and life safety"],
+      "relationship": null,
+      "relationshipLabel": null,
+      "logo": null,
+      "logoPermission": { "granted": false, "source": null },
+      "approval": { "status": "pending", "approvedBy": null, "date": null }
+    },
+    {
+      "id": "dahua",
+      "name": "Dahua",
+      "profileCategories": ["Video door phones"],
+      "relationship": null,
+      "relationshipLabel": null,
+      "logo": null,
+      "logoPermission": { "granted": false, "source": null },
+      "approval": { "status": "pending", "approvedBy": null, "date": null }
+    }
+  ],
+  "associations": [
+    {
+      "id": "creative-newtech",
+      "name": "Creative Newtech Limited",
+      "profileType": "Strategic business association",
+      "relationship": null,
+      "evidence": [],
+      "approval": { "status": "pending", "approvedBy": null, "date": null },
+      "note": "Not part of brands.js. Publishing it would imply a formal relationship; it needs a written confirmation of the association and its wording."
+    }
+  ]
+}

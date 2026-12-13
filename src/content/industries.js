@@ -1,5 +1,7 @@
 // Target industries, in profile §4 order.
 // These are sectors the solutions apply to. They are not customer references.
+// Titles are sentence case (Phase 2); ids and `index` are stable. Photographs:
+// `industryPhotos` in photography.js (illustrative, not customer sites).
 
 export const industries = [
   {
@@ -14,7 +16,7 @@ export const industries = [
   {
     id: 'banking-finance',
     index: '02',
-    title: 'Banking & Finance',
+    title: 'Banking & finance',
     applications: 'Branch, ATM and asset protection',
     description:
       'Branches and ATMs need continuous recording, after-hours intrusion alerts and controlled access to cash, records and server areas.',
@@ -23,7 +25,7 @@ export const industries = [
   {
     id: 'government-defence',
     index: '03',
-    title: 'Government & Defence',
+    title: 'Government & defence',
     applications: 'Critical infrastructure and premises security',
     description:
       'Sensitive premises call for layered perimeter protection, strict access control and centralised monitoring with clear audit trails.',
@@ -32,7 +34,7 @@ export const industries = [
   {
     id: 'real-estate-construction',
     index: '04',
-    title: 'Real Estate & Construction',
+    title: 'Real estate & construction',
     applications: 'Site surveillance and construction safety',
     description:
       'Active sites change daily and are often unattended at night, so coverage must be flexible, remotely viewable and easy to relocate.',
@@ -59,7 +61,7 @@ export const industries = [
   {
     id: 'retail-malls',
     index: '07',
-    title: 'Retail & Malls',
+    title: 'Retail & malls',
     applications: 'Loss prevention and customer analytics',
     description:
       'Open floors, high footfall and stockrooms require visible deterrence, accurate recording and insight into how people move through the space.',
@@ -95,7 +97,7 @@ export const industries = [
   {
     id: 'logistics-warehousing',
     index: '11',
-    title: 'Logistics & Warehousing',
+    title: 'Logistics & warehousing',
     applications: 'Inventory and perimeter protection',
     description:
       'Large yards, loading bays and high-value stock need perimeter detection, dock and vehicle coverage, and monitoring outside working hours.',

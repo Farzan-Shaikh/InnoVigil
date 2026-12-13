@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useAppStore } from '../../lib/store.js';
 
-/** Thin red scroll indicator on the right edge (desktop). Decorative. */
+/** Thin gold scroll indicator on the right edge (desktop). Decorative. */
 export default function ScrollProgress() {
   const thumb = useRef(null);
   const theme = useAppStore((s) => s.headerTheme);
@@ -37,10 +37,11 @@ export default function ScrollProgress() {
     };
   }, []);
 
+  const light = theme === 'light';
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-y-0 right-0 z-30 hidden w-[3px] md:block">
-      <div className={`absolute inset-y-0 right-0 w-px ${theme === 'light' ? 'bg-line-ink' : 'bg-line'}`} />
-      <div ref={thumb} className="absolute right-0 top-0 w-[2px] bg-signal" />
+      <div className={`absolute inset-y-0 right-0 w-px ${light ? 'bg-line-ink' : 'bg-line'}`} />
+      <div ref={thumb} className={`absolute right-0 top-0 w-[2px] transition-colors duration-500 ${light ? 'bg-gold-600' : 'bg-gold-500'}`} />
     </div>
   );
 }

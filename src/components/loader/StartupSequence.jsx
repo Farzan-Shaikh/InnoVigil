@@ -2,22 +2,29 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import BinaryReveal from '../motion/BinaryReveal.jsx';
 import Emblem from '../brand/Emblem.jsx';
 import { startScroll, stopScroll } from '../motion/SmoothScroll.jsx';
-import { appStore, waitFor } from '../../lib/store.js';
+import { appStore, useAppStore, waitFor } from '../../lib/store.js';
 import { gsap } from '../../lib/motion.js';
 import { prefersReducedMotion } from '../../hooks/useReducedMotion.js';
 import { useStageAnchor } from '../../three/anchors.js';
+import CssOrbs from '../../three/CssOrbs.jsx';
 import { company } from '../../content/company.js';
 import { firstPageReady } from '../motion/PageTransition.jsx';
 import { markIntroSeen, shouldPlayIntro } from './introSession.js';
 
 /*
- * Cinematic startup: charcoal field, orbs behind, red binary digits decoding
- * into INNOVIGIL TECHNOLOGIES, the emblem (3D when the WebGL stage is ready in
- * time, otherwise the flat SVG), then the tagline, then a hand-over to the page.
+ * Cinematic startup, in order:
+ *   1. a deep navy field with slowly drifting metallic blue orbs (CSS until the
+ *      WebGL stage draws, then the live orbs behind a transparent overlay)
+ *   2. blue and gold binary digits, painted with the very first frame
+ *   3. the digits decode into INNOVIGIL TECHNOLOGIES
+ *   4. the emblem: 3D when the WebGL stage is ready in time, otherwise the flat <Emblem />
+ *   5. INNOVATION MEETS VIGILANCE
+ *   6. the text encodes back into digits and the overlay hands over to the page
+ * A thin gold line at the foot tracks the real readiness steps.
  *
  * Plays once per browser session. Waits for real readiness (fonts, first page,
  * WebGL stage, camera model) with a hard cap, never an artificial delay beyond
- * the ~1.9 s choreography.
+ * the ~1.9 s choreography. Escape skips it; the page underneath is inert while it plays.
  */
 
 // Choreography minimum, and a hard cap on waiting for assets. If WebGL is not
@@ -26,6 +33,9 @@ const MIN_MS = 1900;
 const MAX_MS = 3500;
 const EMBLEM_EARLIEST = 480;
 const EMBLEM_LATEST = 880;
+// Digits cycle per character: gold and royal blues.
+const TITLE_DIGITS = ['text-gold-500', 'text-blue-300', 'text-gold-300', 'text-blue-500'];
+const TAGLINE_DIGITS = ['text-blue-300', 'text-gold-500'];
 
 /** While the sequence plays the page underneath is hidden; keep it out of the tab order and the accessibility tree too. */
 function setPageInert(on) {
@@ -42,13 +52,16 @@ export default function StartupSequence() {
   const [taglineOn, setTaglineOn] = useState(false);
   const [progress, setProgress] = useState(0);
   const [announce, setAnnounce] = useState(`Loading ${company.displayName}. Press Escape to skip.`);
+  // The CSS backdrop gives way to the WebGL stage once it has drawn (orbs and 3D emblem live there).
+  const stageDrawn = useAppStore((s) => s.stage === 'ready');
   const root = useRef(null);
   const title = useRef(null);
   const tagline = useRef(null);
   const emblemSlot = useRef(null);
   const svgEmblem = useRef(null);
 
-  useStageAnchor('intro-emblem', emblemSlot, { group: 'emblem', intro: true, fill: 1 });
+  // fill 0.92: the 3D crest's bounding box matches the flat emblem (88 % of the slot height).
+  useStageAnchor('intro-emblem', emblemSlot, { group: 'emblem', intro: true, fill: 0.92 });
 
   useLayoutEffect(() => {
     if (!play) {
@@ -108,9 +121,11 @@ export default function StartupSequence() {
     if (reduced) {
       later(showEmblemFlat, 0);
     } else {
+      // The stage has drawn and the crest geometry is built (src/three/Emblem3D.jsx).
+      const crestLive = (s) => s.stage === 'ready' && s.crest === 'ready';
       later(() => {
-        if (appStore.get().stage === 'ready') showEmblem3d();
-        else waitFor((s) => s.stage === 'ready', EMBLEM_LATEST).then((ok) => ok && showEmblem3d());
+        if (crestLive(appStore.get())) showEmblem3d();
+        else waitFor(crestLive, EMBLEM_LATEST).then((ok) => ok && showEmblem3d());
       }, EMBLEM_EARLIEST);
       later(showEmblemFlat, EMBLEM_LATEST);
     }
@@ -143,7 +158,7 @@ export default function StartupSequence() {
       setPageInert(false);
       startScroll('intro');
       setAnnounce(`${company.displayName} loaded.`);
-      appStore.set({ intro: 'done' });
+      appStore.set({ intro: 'done', introEmblem: false });
       // The page is live from this moment: the fading overlay must not swallow clicks.
       if (el) el.style.pointerEvents = 'none';
       gsap.to(el, {
@@ -179,9 +194,18 @@ export default function StartupSequence() {
       role="status"
       aria-live="polite"
       aria-label={`${company.displayName}. ${company.tagline}`}
+      data-startup=""
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden text-paper"
     >
       <span className="sr-only">{announce}</span>
+      <div
+        aria-hidden="true"
+        data-startup-backdrop=""
+        className="absolute inset-0 bg-navy-950 transition-opacity duration-700 ease-out"
+        style={{ opacity: stageDrawn ? 0 : 1 }}
+      >
+        <CssOrbs preset="hero" drift />
+      </div>
       <div className="shell relative flex flex-col items-center text-center" aria-hidden="true">
         <div ref={emblemSlot} className="relative mb-8 size-[clamp(6.5rem,17vh,10rem)] md:mb-10">
           {emblemMode === 'svg' ? (
@@ -199,8 +223,9 @@ export default function StartupSequence() {
           delay={0.05}
           stagger={46}
           scramble={430}
+          digitClassName={TITLE_DIGITS}
           className="type-display text-[clamp(2.6rem,9.5vw,8.5rem)] leading-[0.9]"
-          lineClassName="[&:nth-child(2)]:mt-[0.12em] [&:nth-child(2)]:text-[0.42em] [&:nth-child(2)]:tracking-[0.34em] [&:nth-child(2)]:text-fog"
+          lineClassName="[&:nth-child(2)]:mt-[0.12em] [&:nth-child(2)]:text-[0.42em] [&:nth-child(2)]:tracking-[0.34em] [&:nth-child(2)]:text-slate-300"
         />
         <div className="mt-8 min-h-[1.2em] md:mt-10">
           {taglineOn ? (
@@ -211,15 +236,21 @@ export default function StartupSequence() {
               trigger="mount"
               stagger={22}
               scramble={240}
-              className="type-label text-label-lg tracking-[0.32em] text-paper/80"
+              digitClassName={TAGLINE_DIGITS}
+              className="type-nav text-[0.8125rem] tracking-[0.32em] text-slate-300"
             />
           ) : null}
         </div>
       </div>
 
-      <div className="shell absolute inset-x-0 bottom-0 flex items-end justify-between pb-[max(1.5rem,env(safe-area-inset-bottom))]" aria-hidden="true">
-        <span className="type-label text-steel">Electronic security · Surveillance · Integration</span>
-        <span className="type-label tabular-nums text-steel">{String(Math.round(progress * 100)).padStart(3, '0')}%</span>
+      {/* Readiness: a thin gold line, decorative (the status text above carries the announcements). */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex justify-center pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.5rem))]">
+        <span data-startup-progress="" className="relative block h-px w-[min(15rem,56vw)] overflow-hidden bg-paper/15">
+          <span
+            className="absolute inset-0 origin-left bg-gold-500 transition-transform duration-700 ease-[var(--ease-out-expo)]"
+            style={{ transform: `scaleX(${progress})` }}
+          />
+        </span>
       </div>
     </div>
   );

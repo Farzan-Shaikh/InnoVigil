@@ -20,11 +20,11 @@ npm run dev            # http://localhost:5173
 
 Useful URL switches (development and production):
 
-| Query | Effect |
-| --- | --- |
-| `?intro=1` / `?intro=0` | Force or skip the startup sequence (it otherwise plays once per browser session). |
-| `?webgl=off` | Force the static (no-WebGL) stage. |
-| `?webgl=force` | Allow the WebGL stage on software renderers (SwiftShader), which normally get the static stage. |
+| Query                   | Effect                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `?intro=1` / `?intro=0` | Force or skip the startup sequence (it otherwise plays once per browser session).               |
+| `?webgl=off`            | Force the static (no-WebGL) stage.                                                              |
+| `?webgl=force`          | Allow the WebGL stage on software renderers (SwiftShader), which normally get the static stage. |
 
 ## Build and preview
 
@@ -50,10 +50,14 @@ Results of the last run are in [docs/QA_REPORT.md](docs/QA_REPORT.md).
 
 Copy `.env.example` to `.env.local` and rebuild.
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_SITE_URL` | Production origin. Enables canonical URLs, `og:url`, absolute `og:image` and the JSON-LD `url`. |
+| Variable                | Purpose                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SITE_URL`         | Production origin. Enables canonical URLs, `og:url`, absolute `og:image` and the JSON-LD `url`.                           |
 | `VITE_ENQUIRY_ENDPOINT` | HTTPS endpoint that receives the enquiry form as a JSON `POST`. While unset, the form stays visibly disabled and says so. |
+
+### Search indexing
+
+Builds are not indexable by default, so preview deployments stay out of search results. Unless the build sets `VITE_ALLOW_INDEXING=true`, `index.html` gets `<meta name="robots" content="noindex, nofollow">` on every route and the generated `robots.txt` contains `Disallow: /`. For the approved production build, set `VITE_ALLOW_INDEXING=true` and `VITE_SITE_URL`: `robots.txt` then allows crawling and points to a generated `sitemap.xml` with the six routes. The 404 page is `noindex` in every mode. Both files are written by the `searchIndexing` plugin in `vite.config.js` (there is no `public/robots.txt`).
 
 Other switches live in code so that they are reviewed with the content:
 
@@ -62,10 +66,10 @@ Other switches live in code so that they are reviewed with the content:
 
 ## Asset scripts
 
-| Command | Output |
-| --- | --- |
-| `npm run images` | Founder portrait derivatives (AVIF/WebP, 480/800/1200) in `public/images/leadership/` from `references/`. |
-| `npm run brand` | Logo SVGs, favicon, app icons and OG image from `src/brand/emblem.js`. |
+| Command                   | Output                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `npm run images`          | Founder portrait derivatives (AVIF/WebP, 480/800/1200) in `public/images/leadership/` from `references/`.  |
+| `npm run brand`           | Logo SVGs, favicon, app icons and OG image from `src/brand/crest.js` and `src/brand/wordmark.js`.          |
 | `npm run render:fallback` | Static stills of the supplied 3D camera for the no-WebGL fallback (`public/images/camera-fallback*.webp`). |
 
 Original client files in `references/` are never modified.
@@ -94,14 +98,14 @@ Enable gzip or Brotli on the host (the WebGL chunk is about 1.07 MB raw, 288 KB 
 
 ## Project map
 
-| Path | Contents |
-| --- | --- |
-| `src/content/` | All business copy and data (single source of truth). |
-| `src/pages/` | Six routes plus the 404 page, lazily loaded except Home. |
+| Path              | Contents                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/content/`    | All business copy and data (single source of truth).                                                                                         |
+| `src/pages/`      | Six routes plus the 404 page, lazily loaded except Home.                                                                                     |
 | `src/components/` | Layout (header, menu, footer), motion primitives (BinaryReveal, reveals, cursor, Lenis, route transitions), UI pieces, the startup sequence. |
-| `src/three/` | The shared WebGL stage: orbs, CCTV camera rig, 3D emblem, static fallback. |
-| `src/brand/` | Emblem and wordmark geometry shared by SVG and three.js. |
-| `src/styles/` | Design tokens (`tokens.css`) and global styles. |
-| `docs/` | Architecture, brand, model notes, publication checklist, QA report, screenshots. |
+| `src/three/`      | The shared WebGL stage: orbs, CCTV camera rig, 3D emblem, static fallback.                                                                   |
+| `src/brand/`      | Emblem and wordmark geometry shared by SVG and three.js.                                                                                     |
+| `src/styles/`     | Design tokens (`tokens.css`) and global styles.                                                                                              |
+| `docs/`           | Architecture, brand, model notes, publication checklist, QA report, screenshots.                                                             |
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the runtime design, [docs/BRAND.md](docs/BRAND.md) for the identity and [docs/MODEL_NOTES.md](docs/MODEL_NOTES.md) for the 3D model.

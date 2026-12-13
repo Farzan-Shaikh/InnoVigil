@@ -4,6 +4,7 @@ import {
   buildGlyphModel,
   createDecodePlan,
   createRng,
+  cycleClass,
   hashSeed,
   isSpace,
   mulberry32,
@@ -132,6 +133,33 @@ describe('randomBit', () => {
     expect(randomBit()).toBe('1');
     expect(spy).toHaveBeenCalledTimes(1);
     spy.mockRestore();
+  });
+});
+
+describe('cycleClass', () => {
+  it('applies a string to every glyph', () => {
+    expect(cycleClass('text-gold-500', 0)).toBe('text-gold-500');
+    expect(cycleClass('text-gold-500', 17)).toBe('text-gold-500');
+  });
+
+  it('cycles an array per glyph (mixed gold and blue digits)', () => {
+    const classes = ['text-gold-500', 'text-blue-300', 'text-gold-300'];
+    expect([0, 1, 2, 3, 4, 5].map((i) => cycleClass(classes, i))).toEqual([
+      'text-gold-500',
+      'text-blue-300',
+      'text-gold-300',
+      'text-gold-500',
+      'text-blue-300',
+      'text-gold-300',
+    ]);
+  });
+
+  it('handles empty, missing and odd input', () => {
+    expect(cycleClass([], 3)).toBeUndefined();
+    expect(cycleClass('', 0)).toBeUndefined();
+    expect(cycleClass(undefined, 0)).toBeUndefined();
+    expect(cycleClass(['a', 'b'], -1)).toBe('b');
+    expect(cycleClass(['a', 'b'], undefined)).toBe('a');
   });
 });
 

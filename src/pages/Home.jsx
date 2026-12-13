@@ -5,6 +5,8 @@ import HomeSolutions from '../components/home/HomeSolutions.jsx';
 import HomeLifecycle from '../components/home/HomeLifecycle.jsx';
 import HomeIndustries from '../components/home/HomeIndustries.jsx';
 import HomeLeadership from '../components/home/HomeLeadership.jsx';
+import BrandPortfolio from '../components/credibility/BrandPortfolio.jsx';
+import ProjectExperience from '../components/credibility/ProjectExperience.jsx';
 import ContactCTA from '../components/ui/ContactCTA.jsx';
 import { organizationJsonLd } from '../content/seo.js';
 
@@ -17,7 +19,10 @@ export default function Home() {
       <HomeLifecycle />
       <HomeIndustries />
       <HomeLeadership />
-      <ContactCTA index="06" />
+      {/* Both render nothing until the client approves entries (src/content/brands.js, projects.js). */}
+      <BrandPortfolio />
+      <ProjectExperience />
+      <ContactCTA />
     </Page>
   );
 }

@@ -36,11 +36,8 @@ export const materials = {
   // Orbs
   orbBase: '#0c1e3a',
   orbRim: '#5b86bf',
-  // 3D emblem
-  enamel: '#10376b',
-  enamelDeep: '#0a2350',
-  gold: '#d4a437',
-  silver: '#dfe3ea',
+  // The 3D crest takes its colours from the logo palette (src/brand/palette.js),
+  // see src/three/crestGeometry.js.
 };
 
 export const motion = {

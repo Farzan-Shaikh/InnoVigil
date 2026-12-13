@@ -1,14 +1,18 @@
 import { useRef } from 'react';
-import BinaryReveal from '../motion/BinaryReveal.jsx';
 import Reveal from '../motion/Reveal.jsx';
 import Section from '../ui/Section.jsx';
-import Label from '../ui/Label.jsx';
-import { gsap, useGSAP } from '../../lib/motion.js';
+import Heading from '../ui/Heading.jsx';
+import { gsap, ScrollTrigger, useGSAP } from '../../lib/motion.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { lifecycle, services } from '../../content/services.js';
 import { home } from '../../content/pages.js';
 
-/** Four-phase lifecycle. A red signal line draws across the phases with scroll. */
+/*
+ * The four project phases in order. A gold progress line draws along the
+ * track with scroll (horizontal on desktop, vertical on phones) and each
+ * phase marker turns gold as it is reached. Colours live in CSS: the markers
+ * only receive an `is-active` class.
+ */
 export default function HomeLifecycle() {
   const s = home.lifecycle;
   const root = useRef(null);
@@ -18,7 +22,7 @@ export default function HomeLifecycle() {
     () => {
       if (reduced) return;
       gsap.fromTo(
-        '[data-signal-line]',
+        '[data-progress-line]',
         { scaleX: 0, scaleY: 0 },
         {
           scaleX: 1,
@@ -28,15 +32,11 @@ export default function HomeLifecycle() {
         },
       );
       gsap.utils.toArray('[data-phase]').forEach((el) => {
-        gsap.fromTo(
-          el.querySelector('[data-phase-dot]'),
-          { backgroundColor: 'rgba(245,245,242,0.25)' },
-          {
-            backgroundColor: '#e50920',
-            scrollTrigger: { trigger: el, start: 'top 70%', toggleActions: 'play none none reverse' },
-            duration: 0.3,
-          },
-        );
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 70%',
+          toggleClass: { targets: el.querySelector('[data-phase-marker]'), className: 'is-active' },
+        });
       });
     },
     { scope: root, dependencies: [reduced] },
@@ -45,39 +45,36 @@ export default function HomeLifecycle() {
   return (
     <Section theme="dark" orbs="split" className="py-section" aria-labelledby="lifecycle-title">
       <div ref={root} className="shell">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-6">
-          <div className="lg:col-span-6">
-            <Label index="03">{s.label}</Label>
-            <h2 id="lifecycle-title" className="mt-8">
-              <BinaryReveal lines={s.lines} className="type-display text-display-lg" accentClassName="text-signal" />
-            </h2>
-          </div>
+        <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-6">
+          <Heading id="lifecycle-title" text={s.title} className="md:max-w-[18ch] lg:col-span-6" />
           <Reveal className="lg:col-span-5 lg:col-start-8 lg:self-end">
-            <p className="text-lede text-paper/75 text-pretty">{s.intro}</p>
+            <p className="max-w-[34rem] text-lede text-slate-300 text-pretty">{s.intro}</p>
           </Reveal>
         </div>
 
-        <ol data-phases className="relative mt-16 grid gap-12 md:mt-24 lg:grid-cols-4 lg:gap-6">
-          {/* Track and signal line: horizontal on desktop, vertical on mobile. */}
-          <span aria-hidden="true" className="absolute bottom-0 left-[3px] top-0 w-px bg-line lg:bottom-auto lg:left-0 lg:right-0 lg:top-[3px] lg:h-px lg:w-auto" />
+        <ol data-phases className="relative mt-14 grid gap-12 md:mt-20 lg:grid-cols-4 lg:gap-6">
+          {/* Track and progress line: horizontal on desktop, vertical on phones. */}
+          <span aria-hidden="true" className="absolute bottom-0 left-[3px] top-0 w-px bg-line-strong lg:bottom-auto lg:left-0 lg:right-0 lg:top-[3px] lg:h-px lg:w-auto" />
           <span
             aria-hidden="true"
-            data-signal-line
-            className="absolute bottom-0 left-[3px] top-0 w-px origin-top bg-signal lg:bottom-auto lg:left-0 lg:right-0 lg:top-[3px] lg:h-px lg:w-auto lg:origin-left"
+            data-progress-line
+            className="absolute bottom-0 left-[3px] top-0 w-px origin-top bg-gold-500 lg:bottom-auto lg:left-0 lg:right-0 lg:top-[3px] lg:h-px lg:w-auto lg:origin-left"
           />
           {lifecycle.map((phase) => (
-            <li key={phase.id} data-phase className="relative pl-8 lg:pl-0 lg:pt-10">
-              <span data-phase-dot aria-hidden="true" className="absolute left-0 top-1 size-[7px] bg-paper/25 lg:top-0" />
-              <p className="type-label text-fog">Phase {phase.index}</p>
-              <h3 className="type-display mt-4 text-display-md">{phase.title}</h3>
-              <p className="mt-4 max-w-xs text-small text-paper/65">{phase.description}</p>
-              <ul className="mt-6 space-y-2 border-t border-line pt-5">
+            <li key={phase.id} data-phase className="relative pl-9 lg:pl-0 lg:pt-11">
+              <span
+                data-phase-marker
+                aria-hidden="true"
+                className="absolute left-0 top-2.5 size-[7px] bg-slate-400 transition-colors duration-500 motion-reduce:bg-gold-500 lg:top-0 [&.is-active]:bg-gold-500"
+              />
+              <h3 className="type-heading text-heading-md">{phase.title}</h3>
+              <p className="mt-3 max-w-xs text-small text-slate-300">{phase.description}</p>
+              <ul className="mt-6 space-y-2.5 border-t border-line pt-5">
                 {services
                   .filter((x) => x.phase === phase.id)
                   .map((x) => (
-                    <li key={x.id} className="type-label flex gap-3 text-paper/80">
-                      <span className="text-steel tabular-nums">{x.index}</span>
-                      <span>{x.title}</span>
+                    <li key={x.id} className="text-small text-paper">
+                      {x.title}
                     </li>
                   ))}
               </ul>

@@ -2,10 +2,54 @@
 import { test, expect } from '@playwright/test';
 import { STARTUP_OVERLAY, HANDOVER_LIMIT_MS, installIntroProbe, readIntroProbe as readProbe, attachJson, trackErrors } from './helpers.js';
 
+/*
+ * Phase 2 look, recorded at the overlay's first commit: deep navy backdrop,
+ * no percentage counter or technical label, no mono type, a gold progress
+ * line that screen readers skip, and no red in the overlay's own elements
+ * (the flat emblem's SVG artwork belongs to the brand component).
+ */
+function installLookProbe() {
+  const read = (overlay) => {
+    const rgb = (v) => (v.match(/\d+(\.\d+)?/g) || []).map(Number);
+    const reddish = (v) => {
+      const [r, g, b, a = 1] = rgb(v);
+      return a > 0.05 && r > 150 && g < 90 && b < 90;
+    };
+    const backdrop = overlay.querySelector('[data-startup-backdrop]');
+    const progress = overlay.querySelector('[data-startup-progress]');
+    const fill = progress?.firstElementChild;
+    const html = [...overlay.querySelectorAll('*')].filter((el) => !el.closest('svg'));
+    return {
+      backdrop: backdrop ? getComputedStyle(backdrop).backgroundColor : null,
+      backdropOpacity: backdrop ? getComputedStyle(backdrop).opacity : null,
+      progressHidden: Boolean(progress?.closest('[aria-hidden="true"]')),
+      progressFill: fill ? getComputedStyle(fill).backgroundColor : null,
+      percent: /\d+\s*%/.test(overlay.textContent || ''),
+      typeLabel: overlay.querySelectorAll('.type-label').length,
+      mono: html.filter((el) => /mono/i.test(getComputedStyle(el).fontFamily)).length,
+      red: html
+        .filter((el) => {
+          const s = getComputedStyle(el);
+          return reddish(s.color) || reddish(s.backgroundColor) || reddish(s.borderTopColor);
+        })
+        .map((el) => el.className || el.tagName)
+        .slice(0, 5),
+    };
+  };
+  const mo = new MutationObserver(() => {
+    const overlay = document.querySelector('div.fixed[role="status"]');
+    if (!overlay || window.__look) return;
+    window.__look = read(overlay);
+    mo.disconnect();
+  });
+  mo.observe(document, { subtree: true, childList: true });
+}
+
 test.describe('startup sequence (default motion)', () => {
   test('plays on /?intro=1: early digits, accessible name, bounded hand-over, then not again in the session', async ({ page }, testInfo) => {
     const errors = trackErrors(page);
     await page.addInitScript(installIntroProbe);
+    await page.addInitScript(installLookProbe);
     await page.goto('/?intro=1', { waitUntil: 'commit' });
 
     const overlay = page.locator(STARTUP_OVERLAY);
@@ -33,6 +77,19 @@ test.describe('startup sequence (default motion)', () => {
     expect(t.digitsAt, 'digits present by the first contentful paint').toBeLessThanOrEqual(t.fcp + 50);
     expect(t.handoverAt, `hand-over within ${HANDOVER_LIMIT_MS} ms of navigation start`).toBeLessThanOrEqual(HANDOVER_LIMIT_MS);
     expect(t.handoverAt, 'choreography minimum (~1.9 s) respected').toBeGreaterThanOrEqual(1900);
+
+    // Phase 2 look from the very first commit of the overlay.
+    const look = await page.evaluate(() => window.__look);
+    await attachJson(testInfo, 'startup-look.json', look);
+    expect(look, 'overlay observed').toBeTruthy();
+    expect(look.backdrop, 'deep navy backdrop (navy-950)').toBe('rgb(6, 21, 46)');
+    expect(look.backdropOpacity).toBe('1');
+    expect(look.progressHidden, 'progress line is decorative').toBe(true);
+    expect(look.progressFill, 'gold progress line (gold-500)').toBe('rgb(212, 164, 55)');
+    expect(look.percent, 'no percentage counter').toBe(false);
+    expect(look.typeLabel, 'no technical mono labels').toBe(0);
+    expect(look.mono, 'no monospace type').toBe(0);
+    expect(look.red, 'no red in the overlay').toEqual([]);
 
     // Header is interactive after hand-over.
     const header = page.locator('header').first();

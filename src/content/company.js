@@ -1,12 +1,23 @@
 // Company facts and corporate copy.
 // Source: references/InnoVigil_Company_Profile.pdf (draft for verification).
 // Everything here is pending client approval; see src/content/publication.js.
+// Status of every business fact (published, hidden, withheld, not supplied):
+// docs/BUSINESS_INFORMATION.md.
+
+// Primary: profile §12. Secondary: the client marketing image described in the
+// Phase-2 brief (the image file itself was not supplied). Both are proposed copy.
+const taglines = {
+  primary: 'Innovation Meets Vigilance.',
+  secondary: 'Secure Today. Smarter Tomorrow.',
+};
 
 export const company = {
   legalName: 'InnoVigil Technologies Private Limited',
   shortName: 'InnoVigil',
   displayName: 'InnoVigil Technologies',
-  tagline: 'Innovation Meets Vigilance.',
+  // `tagline` stays for existing consumers (SEO slogan, pages); it is the primary tagline.
+  tagline: taglines.primary,
+  taglines,
   positioning: ['Intelligent Security.', 'Integrated Solutions.', 'Smarter Protection.'],
 
   // Profile §1. Scope wording ("across India") and the "proposed" qualifier removed.

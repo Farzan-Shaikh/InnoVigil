@@ -30,15 +30,14 @@ export default class RouteErrorBoundary extends Component {
     return (
       <section data-theme="dark" className="flex min-h-[80svh] items-center" aria-labelledby="route-error-title">
         <div className="shell py-32">
-          <p className="type-label text-signal">[ ERR ] Page unavailable</p>
-          <h1 id="route-error-title" className="type-display mt-8 text-display-lg">
+          <h1 id="route-error-title" className="type-display text-display-lg">
             This page could not be loaded.
           </h1>
-          <p className="mt-8 max-w-md text-lede text-paper/75">Please check your connection and reload the page.</p>
+          <p className="mt-8 max-w-[34rem] text-lede text-slate-300">Please check your connection and reload the page.</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="type-nav mt-10 inline-flex min-h-12 items-center border border-paper/40 px-5 hover:border-paper"
+            className="mt-10 inline-flex min-h-12 items-center border border-paper/50 px-6 text-[0.9375rem] font-semibold transition-colors hover:border-paper hover:bg-paper/[0.06]"
           >
             Reload page
           </button>

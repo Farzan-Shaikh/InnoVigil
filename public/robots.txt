@@ -1,6 +1,0 @@
-# InnoVigil Technologies
-# A Sitemap line is added once the production domain is confirmed
-# (see docs/PUBLICATION_CHECKLIST.md, item site-domain).
-
-User-agent: *
-Allow: /

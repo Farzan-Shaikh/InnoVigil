@@ -1,6 +1,5 @@
 import Page from '../components/layout/Page.jsx';
 import Section from '../components/ui/Section.jsx';
-import Label from '../components/ui/Label.jsx';
 import Button from '../components/ui/Button.jsx';
 import BinaryReveal from '../components/motion/BinaryReveal.jsx';
 import { notFound } from '../content/pages.js';
@@ -11,22 +10,19 @@ export default function NotFound() {
   return (
     <Page route="*">
       <Section theme="dark" orbs="finale" className="flex min-h-[100svh] items-center">
-        <div className="shell py-32">
-          <Label index="404" tone="signal">
-            Error
-          </Label>
-          <h1 className="mt-8">
+        <div className="shell py-[calc(var(--header-safe)+4rem)]">
+          <h1 className="overflow-x-clip">
             <BinaryReveal
               lines={notFound.lines}
               trigger="manual"
               play={live}
               className="type-display text-display-2xl"
-              accentClassName="text-signal"
+              accentClassName="text-accent"
             />
           </h1>
-          <p className="mt-10 max-w-md text-lede text-paper/75">{notFound.text}</p>
-          <Button to="/" className="mt-10">
-            Return home
+          <p className="mt-10 max-w-[34rem] text-lede text-slate-300">{notFound.text}</p>
+          <Button to={notFound.cta.to} className="mt-10">
+            {notFound.cta.label}
           </Button>
         </div>
       </Section>

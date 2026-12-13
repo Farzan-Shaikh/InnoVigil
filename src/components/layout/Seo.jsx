@@ -7,7 +7,14 @@ import { seo } from '../../content/seo.js';
  * every route has exactly one <title>, one description and one set of Open
  * Graph tags. Canonical and og:url are written only once the production domain
  * (VITE_SITE_URL) is configured.
+ *
+ * Search indexing (see vite.config.js): unless the build sets
+ * VITE_ALLOW_INDEXING=true, index.html carries <meta name="robots"
+ * content="noindex, nofollow"> and this component keeps it on every route.
+ * With indexing allowed only the 404 page is noindex.
  */
+const INDEXING_ALLOWED = import.meta.env.VITE_ALLOW_INDEXING === 'true';
+const NOINDEX_ALL = 'noindex, nofollow';
 
 function upsertMeta(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -52,7 +59,7 @@ export default function Seo({ route = '/', jsonLd }) {
     upsertMeta('property', 'og:image', image);
     upsertMeta('property', 'og:locale', seo.locale);
     upsertMeta('property', 'og:url', url);
-    upsertMeta('name', 'robots', route === '*' ? 'noindex' : null);
+    upsertMeta('name', 'robots', !INDEXING_ALLOWED ? NOINDEX_ALL : route === '*' ? 'noindex' : null);
     upsertLink('canonical', url);
   }, [title, entry.description, image, url, route]);
 

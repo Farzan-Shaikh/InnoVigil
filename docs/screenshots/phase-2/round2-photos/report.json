@@ -1,0 +1,672 @@
+[
+  {
+    "route": "/",
+    "size": "1440x900",
+    "height": 7006,
+    "overflowX": -15,
+    "errors": [],
+    "images": [
+      {
+        "photo": "bullet-cameras-dark-facade",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 112,
+        "src": "bullet-cameras-dark-facade-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "card-reader-corridor",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 0,
+        "src": "",
+        "loading": "lazy"
+      },
+      {
+        "photo": "smoke-detector-ceiling",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 0,
+        "src": "",
+        "loading": "lazy"
+      },
+      {
+        "photo": "perimeter-fence-barbed-wire",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 0,
+        "src": "",
+        "loading": "lazy"
+      },
+      {
+        "photo": "network-patch-cables",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 0,
+        "src": "",
+        "loading": "lazy"
+      },
+      {
+        "photo": "door-entry-intercom",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 0,
+        "src": "",
+        "loading": "lazy"
+      },
+      {
+        "photo": "escalator-dome-camera",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 0,
+        "src": "",
+        "loading": "lazy"
+      },
+      {
+        "photo": "connected-home-devices",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 0,
+        "src": "",
+        "loading": "lazy"
+      },
+      {
+        "photo": "control-room-video-wall",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 0,
+        "src": "",
+        "loading": "lazy"
+      },
+      {
+        "photo": "server-racks-cabling",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 0,
+        "src": "",
+        "loading": "lazy"
+      },
+      {
+        "photo": "bullet-cameras-dark-facade",
+        "shown": true,
+        "w": 429,
+        "h": 286,
+        "ratio": 1.5,
+        "natural": 432,
+        "src": "bullet-cameras-dark-facade-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  },
+  {
+    "route": "/about",
+    "size": "1440x900",
+    "height": 6791,
+    "overflowX": -15,
+    "errors": [],
+    "images": [
+      {
+        "photo": "mumbai-skyline-sunset",
+        "shown": true,
+        "w": 543,
+        "h": 362,
+        "ratio": 1.5,
+        "natural": 547,
+        "src": "mumbai-skyline-sunset-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "technician-ceiling-access",
+        "shown": true,
+        "w": 543,
+        "h": 678,
+        "ratio": 0.8,
+        "natural": 547,
+        "src": "technician-ceiling-access-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  },
+  {
+    "route": "/solutions",
+    "size": "1440x900",
+    "height": 5551,
+    "overflowX": -15,
+    "errors": [],
+    "images": [
+      {
+        "photo": "ptz-cameras-pole",
+        "shown": true,
+        "w": 429,
+        "h": 537,
+        "ratio": 0.8,
+        "natural": 432,
+        "src": "ptz-cameras-pole-640.avif",
+        "loading": "eager"
+      },
+      {
+        "photo": "bullet-cameras-dark-facade",
+        "shown": true,
+        "w": 429,
+        "h": 286,
+        "ratio": 1.5,
+        "natural": 432,
+        "src": "bullet-cameras-dark-facade-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  },
+  {
+    "route": "/industries",
+    "size": "1440x900",
+    "height": 8281,
+    "overflowX": -15,
+    "errors": [],
+    "images": [
+      {
+        "photo": "high-rise-towers",
+        "shown": true,
+        "w": 1425,
+        "h": 802,
+        "ratio": 1.778,
+        "natural": 1440,
+        "src": "high-rise-towers-1600.avif",
+        "loading": "eager"
+      },
+      {
+        "photo": "office-glass-corridor",
+        "shown": true,
+        "w": 656,
+        "h": 437,
+        "ratio": 1.5,
+        "natural": 662,
+        "src": "office-glass-corridor-1024.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "bank-vault-door",
+        "shown": true,
+        "w": 656,
+        "h": 437,
+        "ratio": 1.5,
+        "natural": 662,
+        "src": "bank-vault-door-1024.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "civic-building-columns",
+        "shown": true,
+        "w": 656,
+        "h": 437,
+        "ratio": 1.5,
+        "natural": 662,
+        "src": "civic-building-columns-1024.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "tower-cranes-dusk",
+        "shown": true,
+        "w": 656,
+        "h": 437,
+        "ratio": 1.5,
+        "natural": 662,
+        "src": "tower-cranes-dusk-1024.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "apartment-towers-evening",
+        "shown": true,
+        "w": 656,
+        "h": 437,
+        "ratio": 1.5,
+        "natural": 662,
+        "src": "apartment-towers-evening-1024.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "factory-production-line",
+        "shown": true,
+        "w": 656,
+        "h": 437,
+        "ratio": 1.5,
+        "natural": 662,
+        "src": "factory-production-line-1024.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "shopping-mall-atrium",
+        "shown": true,
+        "w": 429,
+        "h": 286,
+        "ratio": 1.5,
+        "natural": 432,
+        "src": "shopping-mall-atrium-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "lecture-hall-seating",
+        "shown": true,
+        "w": 429,
+        "h": 286,
+        "ratio": 1.5,
+        "natural": 432,
+        "src": "lecture-hall-seating-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "bright-corridor-seating",
+        "shown": true,
+        "w": 429,
+        "h": 286,
+        "ratio": 1.5,
+        "natural": 432,
+        "src": "bright-corridor-seating-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "hotel-lobby-lounge",
+        "shown": true,
+        "w": 429,
+        "h": 286,
+        "ratio": 1.5,
+        "natural": 432,
+        "src": "hotel-lobby-lounge-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "warehouse-loading-docks",
+        "shown": true,
+        "w": 429,
+        "h": 286,
+        "ratio": 1.5,
+        "natural": 432,
+        "src": "warehouse-loading-docks-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "office-building-facade",
+        "shown": true,
+        "w": 429,
+        "h": 286,
+        "ratio": 1.5,
+        "natural": 432,
+        "src": "office-building-facade-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  },
+  {
+    "route": "/contact",
+    "size": "1440x900",
+    "height": 2545,
+    "overflowX": -15,
+    "errors": [],
+    "images": [
+      {
+        "photo": "marine-drive-dusk",
+        "shown": true,
+        "w": 429,
+        "h": 322,
+        "ratio": 1.333,
+        "natural": 432,
+        "src": "marine-drive-dusk-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  },
+  {
+    "route": "/",
+    "size": "390x844",
+    "height": 7922,
+    "overflowX": 0,
+    "errors": [],
+    "images": [
+      {
+        "photo": "bullet-cameras-dark-facade",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "bullet-cameras-dark-facade-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "card-reader-corridor",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "card-reader-corridor-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "smoke-detector-ceiling",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "smoke-detector-ceiling-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "perimeter-fence-barbed-wire",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "perimeter-fence-barbed-wire-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "network-patch-cables",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "network-patch-cables-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "door-entry-intercom",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "door-entry-intercom-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "escalator-dome-camera",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "escalator-dome-camera-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "connected-home-devices",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "connected-home-devices-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "control-room-video-wall",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "control-room-video-wall-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "server-racks-cabling",
+        "shown": true,
+        "w": 64,
+        "h": 43,
+        "ratio": 1.5,
+        "natural": 64,
+        "src": "server-racks-cabling-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "bullet-cameras-dark-facade",
+        "shown": false,
+        "w": 0,
+        "h": 0,
+        "ratio": 0,
+        "natural": 117,
+        "src": "bullet-cameras-dark-facade-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  },
+  {
+    "route": "/about",
+    "size": "390x844",
+    "height": 7904,
+    "overflowX": 0,
+    "errors": [],
+    "images": [
+      {
+        "photo": "mumbai-skyline-sunset",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "mumbai-skyline-sunset-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "technician-ceiling-access",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "technician-ceiling-access-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  },
+  {
+    "route": "/solutions",
+    "size": "390x844",
+    "height": 6241,
+    "overflowX": 0,
+    "errors": [],
+    "images": [
+      {
+        "photo": "ptz-cameras-pole",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "ptz-cameras-pole-640.avif",
+        "loading": "eager"
+      },
+      {
+        "photo": "bullet-cameras-dark-facade",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "bullet-cameras-dark-facade-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  },
+  {
+    "route": "/industries",
+    "size": "390x844",
+    "height": 8924,
+    "overflowX": 0,
+    "errors": [],
+    "images": [
+      {
+        "photo": "high-rise-towers",
+        "shown": true,
+        "w": 390,
+        "h": 219,
+        "ratio": 1.778,
+        "natural": 390,
+        "src": "high-rise-towers-640.avif",
+        "loading": "eager"
+      },
+      {
+        "photo": "office-glass-corridor",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "office-glass-corridor-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "bank-vault-door",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "bank-vault-door-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "civic-building-columns",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "civic-building-columns-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "tower-cranes-dusk",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "tower-cranes-dusk-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "apartment-towers-evening",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "apartment-towers-evening-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "factory-production-line",
+        "shown": true,
+        "w": 347,
+        "h": 232,
+        "ratio": 1.5,
+        "natural": 347,
+        "src": "factory-production-line-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "shopping-mall-atrium",
+        "shown": true,
+        "w": 112,
+        "h": 84,
+        "ratio": 1.333,
+        "natural": 112,
+        "src": "shopping-mall-atrium-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "lecture-hall-seating",
+        "shown": true,
+        "w": 112,
+        "h": 84,
+        "ratio": 1.333,
+        "natural": 112,
+        "src": "lecture-hall-seating-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "bright-corridor-seating",
+        "shown": true,
+        "w": 112,
+        "h": 84,
+        "ratio": 1.333,
+        "natural": 112,
+        "src": "bright-corridor-seating-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "hotel-lobby-lounge",
+        "shown": true,
+        "w": 112,
+        "h": 84,
+        "ratio": 1.333,
+        "natural": 112,
+        "src": "hotel-lobby-lounge-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "warehouse-loading-docks",
+        "shown": true,
+        "w": 112,
+        "h": 84,
+        "ratio": 1.333,
+        "natural": 112,
+        "src": "warehouse-loading-docks-640.avif",
+        "loading": "lazy"
+      },
+      {
+        "photo": "office-building-facade",
+        "shown": true,
+        "w": 112,
+        "h": 84,
+        "ratio": 1.333,
+        "natural": 112,
+        "src": "office-building-facade-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  },
+  {
+    "route": "/contact",
+    "size": "390x844",
+    "height": 3759,
+    "overflowX": 0,
+    "errors": [],
+    "images": [
+      {
+        "photo": "marine-drive-dusk",
+        "shown": true,
+        "w": 347,
+        "h": 195,
+        "ratio": 1.778,
+        "natural": 347,
+        "src": "marine-drive-dusk-640.avif",
+        "loading": "lazy"
+      }
+    ]
+  }
+]

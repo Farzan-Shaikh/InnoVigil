@@ -13,7 +13,9 @@
     "test:e2e": "playwright test",
     "test:perf": "node tests/perf/measure.mjs --runs=3",
     "screenshots": "node tests/screenshots/capture.mjs",
+    "test:cross": "playwright test -c playwright.cross.config.js",
     "images": "node scripts/optimize-images.mjs",
+    "photos": "node scripts/optimize-photos.mjs",
     "brand": "node scripts/build-brand.mjs",
     "render:fallback": "node scripts/render-camera-fallback.mjs"
   },

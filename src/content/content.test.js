@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { company } from './company.js';
 import { solutions } from './solutions.js';
@@ -9,6 +10,9 @@ import { leaders, portraitWidths } from './leadership.js';
 import { primaryNav, footerNav } from './navigation.js';
 import { seo, organizationJsonLd } from './seo.js';
 import { publication } from './publication.js';
+import { photos, photoWidths, solutionPhotos, industryPhotos, featurePhotos, getPhoto } from './photography.js';
+import { brandPortfolio, publishedBrands, RELATIONSHIP_LABELS } from './brands.js';
+import { projectExperience, publishedProjects, ATTRIBUTION_LABELS } from './projects.js';
 import * as pages from './pages.js';
 
 const allContent = {
@@ -24,7 +28,16 @@ const allContent = {
   seo,
   organizationJsonLd: organizationJsonLd(),
   publication,
+  photography: { photos, solutionPhotos, industryPhotos, featurePhotos },
+  brandPortfolio,
+  RELATIONSHIP_LABELS,
+  projectExperience,
+  ATTRIBUTION_LABELS,
 };
+
+const repoFile = (relative) => fileURLToPath(new URL(`../../${relative}`, import.meta.url));
+const readRepoFile = (relative) => readFileSync(repoFile(relative), 'utf8');
+const MARKETING_IMAGE = 'client marketing image (described in the Phase-2 brief; image file not supplied to the workspace)';
 
 function collectStrings(value, path, out = []) {
   if (typeof value === 'string') out.push({ path, value });
@@ -133,6 +146,15 @@ describe('company', () => {
     expect(company.contact.website).toBeNull();
   });
 
+  it('keeps the primary tagline as `tagline` and adds the secondary tagline', () => {
+    expect(company.taglines).toEqual({
+      primary: 'Innovation Meets Vigilance.',
+      secondary: 'Secure Today. Smarter Tomorrow.',
+    });
+    expect(company.tagline).toBe(company.taglines.primary);
+    expect(organizationJsonLd().slogan).toBe(company.taglines.primary);
+  });
+
   it('keeps registration and address unverified', () => {
     expect(company.registration.verified).toBe(false);
     expect(company.registeredOffice.verified).toBe(false);
@@ -177,6 +199,17 @@ describe('solutions, services and industries', () => {
       expect(s.applications, s.id).toHaveLength(3);
       expect(typeof s.schematic).toBe('string');
     }
+  });
+
+  it('uses sentence case for solution and industry titles', () => {
+    const acronyms = new Set(['CCTV', 'AI', 'IoT', 'IT', 'VMS', 'PPE']);
+    const notSentenceCase = [...solutions, ...industries]
+      .map(({ title }) => title)
+      .filter((title) => {
+        const [first, ...rest] = title.split(' ');
+        return first[0] !== first[0].toUpperCase() || rest.some((word) => word !== word.toLowerCase() && !acronyms.has(word));
+      });
+    expect(notSentenceCase).toEqual([]);
   });
 
   it('has ten services in lifecycle order with valid phases', () => {
@@ -285,17 +318,159 @@ describe('seo', () => {
 });
 
 describe('publication', () => {
+  const ids = publication.checklist.map((c) => c.id);
+
   it('keeps gated content off and every checklist item in a known state', () => {
     expect(publication.flags.showRegistrationParticulars).toBe(false);
-    expect(publication.flags.portraitTreatment).toBe('mono');
-    const ids = publication.checklist.map((c) => c.id);
+    expect(publication.flags.portraitTreatment).toBe('colour');
     expect(new Set(ids).size).toBe(ids.length);
     for (const entry of publication.checklist) {
       expect(['pending', 'approved', 'rejected'], entry.id).toContain(entry.status);
       expect(entry.area && entry.item && entry.source, entry.id).toBeTruthy();
     }
-    for (const required of ['portrait-mapping', 'camera-model-licence', 'enquiry-service', 'site-domain']) {
+    for (const required of [
+      'portrait-mapping',
+      'camera-model-licence',
+      'enquiry-service',
+      'site-domain',
+      'legal-name',
+      'secondary-tagline',
+      'managed-services',
+      'stock-photography',
+      'marketing-image',
+      'brand-portfolio',
+      'project-references',
+      'certifications',
+    ]) {
       expect(ids).toContain(required);
     }
+  });
+
+  it('cites the marketing image the same way wherever it is the source', () => {
+    for (const id of ['secondary-tagline', 'managed-services', 'marketing-image', 'service-capabilities']) {
+      expect(publication.checklist.find((c) => c.id === id).source, id).toContain(MARKETING_IMAGE);
+    }
+  });
+
+  it('is mirrored in docs/PUBLICATION_CHECKLIST.md and docs/BUSINESS_INFORMATION.md', () => {
+    const checklistDoc = readRepoFile('docs/PUBLICATION_CHECKLIST.md');
+    const registerDoc = readRepoFile('docs/BUSINESS_INFORMATION.md');
+    expect(ids.filter((id) => !checklistDoc.includes(`\`${id}\``))).toEqual([]);
+    expect(ids.filter((id) => !registerDoc.includes(`\`${id}\``))).toEqual([]);
+    // Table cells may be padded by a formatter, so allow any spacing around the pipe.
+    expect(checklistDoc).toMatch(new RegExp(`\`portraitTreatment\`\\s*\\|\\s*\`'${publication.flags.portraitTreatment}'\``));
+  });
+});
+
+describe('photography', () => {
+  const entries = Object.entries(photos);
+
+  it('uses the contract widths', () => {
+    expect(photoWidths).toEqual([640, 1024, 1600, 2200]);
+  });
+
+  it('gives every solution, industry and page feature a manifest photograph', () => {
+    expect(Object.keys(solutionPhotos).sort()).toEqual(solutions.map((s) => s.id).sort());
+    expect(Object.keys(industryPhotos).sort()).toEqual(industries.map((i) => i.id).sort());
+    expect(Object.keys(featurePhotos).sort()).toEqual(
+      ['homeIntro', 'aboutOverview', 'aboutApproach', 'solutionsHero', 'industriesHero', 'contact'].sort(),
+    );
+    const used = [...Object.values(solutionPhotos), ...Object.values(industryPhotos), ...Object.values(featurePhotos)];
+    expect(used.filter((id) => getPhoto(id) === null)).toEqual([]);
+    // No manifest entry without a place on the site.
+    expect(Object.keys(photos).filter((id) => !used.includes(id))).toEqual([]);
+    expect(getPhoto(undefined)).toBeNull();
+  });
+
+  it('describes each photograph without claiming it shows InnoVigil work', () => {
+    for (const [id, photo] of entries) {
+      expect(id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(photo.base, id).toBe(`/images/photos/${id}`);
+      expect(photo.alt.length, id).toBeGreaterThanOrEqual(20);
+      expect(photo.alt.length, id).toBeLessThanOrEqual(125);
+      expect(photo.alt, id).not.toMatch(/innovigil|\bour\b|\bwe\b|\binstalled by\b|\bproject\b|\bclient\b/i);
+      expect(photo.alt, id).not.toMatch(/^(image|photo|picture) of/i);
+      expect(photo.focal, id).toMatch(/^(?:100|\d{1,2})% (?:100|\d{1,2})%$/);
+      if (photo.source !== 'Client') expect(photo.illustrative, id).toBe(true);
+    }
+  });
+
+  it('records source, licence and credit for each photograph', () => {
+    for (const [id, photo] of entries) {
+      expect(['Unsplash', 'Wikimedia Commons', 'Openverse', 'Client'], id).toContain(photo.source);
+      expect(photo.sourceUrl, id).toMatch(/^https:\/\//);
+      expect(photo.licenceUrl, id).toMatch(/^https:\/\//);
+      expect(photo.licence, id).toBeTruthy();
+      expect(photo.credit.name, id).toBeTruthy();
+      expect(photo.credit.url, id).toMatch(/^https:\/\//);
+      expect(typeof photo.attributionRequired, id).toBe('boolean');
+      if (photo.source === 'Unsplash') {
+        expect(photo.sourceUrl, id).toMatch(/^https:\/\/unsplash\.com\/photos\/[A-Za-z0-9_-]+$/);
+        expect(photo.credit.url, id).toMatch(/^https:\/\/unsplash\.com\/@[\w.-]+$/);
+        expect(photo.licence, id).toBe('Unsplash License');
+        expect(photo.licenceUrl, id).toBe('https://unsplash.com/license');
+        expect(photo.attributionRequired, id).toBe(false);
+      }
+    }
+    // Each source photograph is used once.
+    const sources = entries.map(([, photo]) => photo.sourceUrl);
+    expect(new Set(sources).size).toBe(sources.length);
+  });
+
+  it('has a master of 2200 to 2400 px and every derivative on disk', () => {
+    const problems = [];
+    for (const [id, photo] of entries) {
+      const longSide = Math.max(photo.width, photo.height);
+      if (longSide < 2200 || longSide > 2400) problems.push(`${id}: long side ${longSide}`);
+      if (!existsSync(repoFile(`assets/photography/${id}.jpg`))) problems.push(`${id}: master missing`);
+      for (const w of photoWidths.filter((width) => width <= photo.width)) {
+        for (const ext of ['avif', 'webp']) {
+          const file = `public${photo.base}-${w}.${ext}`;
+          if (!existsSync(repoFile(file))) problems.push(`${id}: ${file} missing`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('keeps every 1600 px AVIF within the 300 KB budget', () => {
+    const over = entries
+      .map(([id, photo]) => [id, repoFile(`public${photo.base}-1600.avif`)])
+      .filter(([, file]) => existsSync(file) && statSync(file).size > 300 * 1024)
+      .map(([id]) => id);
+    expect(over).toEqual([]);
+  });
+
+  it('credits every photograph in docs/PHOTO_CREDITS.md', () => {
+    const doc = readRepoFile('docs/PHOTO_CREDITS.md');
+    const missing = entries
+      .filter(([id, photo]) => !doc.includes(`\`${id}\``) || !doc.includes(photo.sourceUrl) || !doc.includes(photo.credit.url))
+      .map(([id]) => id);
+    expect(missing).toEqual([]);
+  });
+});
+
+describe('credibility sections', () => {
+  it('stay disabled and empty until evidence and permission exist', () => {
+    expect(brandPortfolio.enabled).toBe(false);
+    expect(brandPortfolio.entries).toEqual([]);
+    expect(publishedBrands()).toEqual([]);
+    expect(projectExperience.enabled).toBe(false);
+    expect(projectExperience.entries).toEqual([]);
+    expect(publishedProjects()).toEqual([]);
+  });
+
+  it('keep candidate brands and projects in docs/pending, outside the bundle', () => {
+    for (const name of ['brand-portfolio.pending.json', 'project-references.pending.json']) {
+      const data = JSON.parse(readRepoFile(`docs/pending/${name}`));
+      expect(data.status, name).toBe('withheld');
+      expect(data.entries.length, name).toBeGreaterThan(0);
+      for (const entry of data.entries) expect(entry.approval.status, `${name}: ${entry.id}`).toBe('pending');
+    }
+    const srcDir = repoFile('src');
+    const importsPending = readdirSync(srcDir, { recursive: true })
+      .filter((file) => /\.(?:js|jsx)$/.test(file))
+      .filter((file) => /(?:from\s+|import\s*\(\s*)['"][^'"]*pending/.test(readFileSync(path.join(srcDir, file), 'utf8')));
+    expect(importsPending).toEqual([]);
   });
 });

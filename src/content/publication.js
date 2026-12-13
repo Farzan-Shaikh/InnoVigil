@@ -1,5 +1,9 @@
 // Publication controls and the client approval checklist.
-// Human-readable version: docs/PUBLICATION_CHECKLIST.md (keep both in sync).
+// Human-readable version: docs/PUBLICATION_CHECKLIST.md (keep both in sync; a
+// unit test checks that every id below appears there).
+// Status of each business fact and where it came from: docs/BUSINESS_INFORMATION.md.
+
+const MARKETING_IMAGE = 'client marketing image (described in the Phase-2 brief; image file not supplied to the workspace)';
 
 export const publication = {
   flags: {
@@ -7,8 +11,9 @@ export const publication = {
     showRegistrationParticulars: false,
     // Enquiry form submits only when an endpoint is configured; otherwise the form must not pretend to send.
     enquiryEndpoint: import.meta.env.VITE_ENQUIRY_ENDPOINT || null,
-    // 'mono' applies the greyscale treatment in CSS; the image files keep full colour.
-    portraitTreatment: 'mono',
+    // 'colour' shows the portraits as supplied (cropping only). 'mono' applies a
+    // reversible greyscale filter in CSS; the image files keep full colour either way.
+    portraitTreatment: 'colour',
   },
   checklist: [
     {
@@ -21,7 +26,7 @@ export const publication = {
     {
       id: 'portrait-permission',
       area: 'Leadership',
-      item: 'Confirm permission to publish both portraits, and approve the cropping and monochrome web treatment.',
+      item: 'Confirm permission to publish both portraits and approve the cropping. They are shown in full colour, as supplied, with no retouching.',
       source: 'references/founder-portrait-01.webp; references/founder-portrait-02.webp',
       status: 'pending',
     },
@@ -49,8 +54,15 @@ export const publication = {
     {
       id: 'positioning',
       area: 'Copy',
-      item: 'Approve the tagline “Innovation Meets Vigilance.” and the three positioning lines (proposed copy).',
+      item: 'Approve the primary tagline “Innovation Meets Vigilance.” and the three positioning lines (proposed copy).',
       source: 'Company profile §12',
+      status: 'pending',
+    },
+    {
+      id: 'secondary-tagline',
+      area: 'Copy',
+      item: 'Approve the secondary tagline “Secure Today. Smarter Tomorrow.” (proposed copy). It is available to pages as company.taglines.secondary; where it appears is a design decision.',
+      source: MARKETING_IMAGE,
       status: 'pending',
     },
     {
@@ -84,8 +96,15 @@ export const publication = {
     {
       id: 'service-capabilities',
       area: 'Services',
-      item: 'Confirm that every listed service is offered today, including AMC and CMC, remote monitoring and customised AI and IoT solutions, and confirm the service coverage area.',
-      source: 'Company profile §3',
+      item: 'Confirm that every listed service is offered today, including AMC and CMC, remote monitoring and customised AI and IoT solutions, and confirm the service coverage area. The site names only the registered office in Mumbai and makes no national coverage claim.',
+      source: `Company profile §3, §6, §11; ${MARKETING_IMAGE}`,
+      status: 'pending',
+    },
+    {
+      id: 'managed-services',
+      area: 'Services',
+      item: 'Confirm whether managed services are offered, and what they include. The site does not present managed services as an offering until this is confirmed.',
+      source: MARKETING_IMAGE,
       status: 'pending',
     },
     {
@@ -100,6 +119,13 @@ export const publication = {
       area: 'Industries',
       item: 'Confirm the twelve industries and their descriptions. They are presented as sectors the solutions apply to, not as existing customers.',
       source: 'Company profile §4',
+      status: 'pending',
+    },
+    {
+      id: 'legal-name',
+      area: 'Registration',
+      item: 'Confirm the registered name exactly as it appears on the Certificate of Incorporation: InnoVigil Technologies Private Limited. It is published in the footer and in the structured data.',
+      source: 'Company profile §6',
       status: 'pending',
     },
     {
@@ -161,15 +187,15 @@ export const publication = {
     {
       id: 'brand-redesign',
       area: 'Brand',
-      item: 'Approve the redesigned emblem, wordmark and visual identity that replace the original logo on the website.',
-      source: 'public/brand/original/innovigil-original-logo.jpeg',
+      item: 'Approve the recreated logo, a vector redrawing of the supplied logo (crest, wordmark and subtitle), and where it is used. Setting brandConfig.source to “original” shows the supplied file in every placement instead.',
+      source: 'public/brand/original/innovigil-original-logo.jpeg; src/brand/config.js; docs/BRAND.md',
       status: 'pending',
     },
     {
       id: 'brand-palette',
       area: 'Brand',
-      item: 'Approve the colour palette: charcoal surfaces with industrial red (#E50920) and gold (#CBA44D) accents.',
-      source: 'src/styles/tokens.css',
+      item: 'Approve the navy, gold and white palette: navy (#06152E, #10376B), metallic gold (#D4A437) and off-white (#F7F8FC), with royal blue (#0875C9) for links and graphics.',
+      source: 'src/styles/tokens.css; docs/PHASE2_DIRECTION.md §2',
       status: 'pending',
     },
     {
@@ -180,17 +206,52 @@ export const publication = {
       status: 'pending',
     },
     {
+      id: 'stock-photography',
+      area: 'Assets',
+      item: 'Approve the 28 illustrative stock photographs (Unsplash License), their alt text and where they are used. None shows an InnoVigil project, and the footer says so on every page. The video door phone image shows an audio door-entry panel, the closest unbranded match found.',
+      source: 'docs/PHOTO_CREDITS.md; src/content/photography.js',
+      status: 'pending',
+    },
+    {
       id: 'imagery',
       area: 'Assets',
-      item: 'Approve all imagery on the site, including the social sharing image, and supply actual photographs (office, team, installations, equipment) if they are to be used.',
+      item: 'Approve the remaining imagery, including the social sharing image, and supply actual photographs (office, signage, team, installations, equipment, control room) to replace stock photographs where wanted.',
       source: 'Company profile §10',
+      status: 'pending',
+    },
+    {
+      id: 'marketing-image',
+      area: 'Assets',
+      item: 'Supply the marketing image described in the Phase-2 brief. The file was not provided, so the secondary tagline and the claims it contains were taken from the brief’s description and have not been checked against the original.',
+      source: MARKETING_IMAGE,
+      status: 'pending',
+    },
+    {
+      id: 'brand-portfolio',
+      area: 'Credibility',
+      item: 'For each candidate brand, confirm the actual relationship (authorised partner, distributor, products supplied or technology used), the exact wording to publish and written permission to show its logo. The brand section stays disabled until then.',
+      source: 'Company profile §7; docs/pending/brand-portfolio.pending.json; src/content/brands.js',
+      status: 'pending',
+    },
+    {
+      id: 'project-references',
+      area: 'Credibility',
+      item: 'For each project reference, supply supporting records (work order, completion certificate or invoice), the organisation’s permission to be named, and whether the work was InnoVigil’s or the founders’ earlier experience. The project section stays disabled until then.',
+      source: 'Company profile §8; docs/pending/project-references.pending.json; src/content/projects.js',
+      status: 'pending',
+    },
+    {
+      id: 'certifications',
+      area: 'Credibility',
+      item: 'Supply copies of any certificates or registrations to be mentioned (management system certifications, OEM authorisations, GST and MSME/Udyam registration). None is mentioned on the site until the documents are supplied.',
+      source: 'Company profile §9',
       status: 'pending',
     },
     {
       id: 'withheld-content',
       area: 'Copy',
-      item: 'Decide whether any withheld profile content (project references, brand associations, certifications, national coverage) can be published once evidence and permissions are available.',
-      source: 'Company profile §6–§9; docs/PUBLICATION_CHECKLIST.md',
+      item: 'Decide whether any withheld content (project references, brand associations, certifications, national coverage, managed services) can be published once evidence and permissions are available.',
+      source: 'Company profile §6–§9; docs/BUSINESS_INFORMATION.md',
       status: 'pending',
     },
   ],

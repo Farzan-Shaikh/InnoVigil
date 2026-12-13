@@ -11,7 +11,7 @@ export const ROUTES = [
     path: '/',
     slug: 'home',
     title: 'InnoVigil Technologies — Innovation Meets Vigilance',
-    h1: 'Intelligent security. Smarter protection.',
+    h1: 'Integrated security and surveillance.',
     description: /^Electronic security, surveillance and system integration: CCTV/,
   },
   { path: '/about', slug: 'about', title: 'About — InnoVigil Technologies', h1: 'Innovation meets vigilance.', description: /^About InnoVigil Technologies/ },
@@ -41,7 +41,7 @@ export const ROUTES = [
     path: '/this-page-does-not-exist',
     slug: '404',
     title: 'Page not found — InnoVigil Technologies',
-    h1: 'Signal lost.',
+    h1: 'Page not found.',
     description: /^The page you were looking for/,
   },
 ];
@@ -110,14 +110,11 @@ export async function waitForApp(page, { timeout = 15_000 } = {}) {
     { timeout },
   );
   // fonts.ready alone can resolve before a lazy route has requested its faces,
-  // so load the three faces explicitly (measurements with the fallback font are wrong).
+  // so load the Archivo faces explicitly (measurements with the fallback font are wrong).
+  // (IBM Plex Mono is no longer part of the site.)
   await page.evaluate(async () => {
     if (!document.fonts) return;
-    await Promise.all([
-      document.fonts.load('520 16px "Archivo Variable"'),
-      document.fonts.load('400 16px "IBM Plex Mono"'),
-      document.fonts.load('500 16px "IBM Plex Mono"'),
-    ]);
+    await Promise.all([document.fonts.load('400 16px "Archivo Variable"'), document.fonts.load('520 16px "Archivo Variable"')]);
     await document.fonts.ready;
   });
   // Two frames so ResizeObserver / layout effects settle.

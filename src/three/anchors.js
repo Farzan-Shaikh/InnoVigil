@@ -11,10 +11,21 @@ import { useLayoutEffect } from 'react';
  * options (all optional):
  *   group     which object uses the anchor: 'camera' | 'emblem'
  *   order     sort order within the group (document order by default)
- *   yaw/pitch/roll   orientation of the object while it rests at this anchor (radians)
- *   fill      fraction of the anchor box the object's bounding sphere fills (default 0.9)
- *   track     follow the pointer while at this anchor (default true)
- *   light     0..1 strength of the red accent light at this anchor
+ *   yaw/pitch/roll   resting orientation at this anchor (radians; camera lens along +X,
+ *             rotation order YZX: roll about the lens axis, pitch tilts the lens)
+ *   fit       camera framing: 'bounds' (default) fits the model's projected bounding
+ *             box at the resting pose, with a margin for the idle sweep and bob;
+ *             'sphere' fits the bounding sphere (smaller, pose-independent)
+ *   fill      multiplier on the fit: 1 = the fitted shape touches the slot box
+ *             (default 0.92)
+ *   offsetX/offsetY  shift as a fraction of the slot width / height, for an
+ *             intentional asymmetric composition (offsetY > 0 moves down, like CSS)
+ *   track     follow the mouse while at this anchor (desktop, default true)
+ *   light     0..1 strength of the blue rim light at this anchor
+ *   scroll    touch devices: turn slightly as the anchor scrolls up (default true);
+ *             scrollYaw / scrollPitch set the turn at full progress (radians, |v| ≤ 0.35)
+ *   mobile    overrides merged in below 768 px (any of the keys above)
+ *   intro     emblem only: the startup sequence's anchor
  */
 
 const anchors = new Map();

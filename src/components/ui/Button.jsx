@@ -1,21 +1,33 @@
 import { TransitionLink } from '../motion/PageTransition.jsx';
 import { Arrow } from './ArrowLink.jsx';
 
-/**
- * Rectangular call-to-action. variant 'signal' (red fill) | 'outline'.
+/*
+ * Rectangular call to action, at least 48 px tall.
+ *   primary    gold fill, navy text, champagne hover
+ *   secondary  outline: paper on dark sections, ink on light ones
+ * Disabled (`disabled` or `aria-disabled`) keeps readable text on a muted fill.
  * Renders a route link (to), an anchor (href) or a button.
  */
-export default function Button({ to, href, variant = 'signal', children, className = '', disabled, ...rest }) {
-  const look =
-    variant === 'signal'
-      ? // signal-strong (#D1061C) keeps paper text at ≥ 5:1; #E50920 is 4.4:1 at this size.
-        'bg-signal-strong text-paper hover:bg-signal-deep disabled:bg-graphite disabled:text-fog'
-      : 'border border-current/40 hover:border-current disabled:opacity-50';
-  const cls = `group type-nav inline-flex min-h-12 items-center justify-between gap-6 px-5 py-3 transition-colors duration-300 disabled:cursor-not-allowed ${look} ${className}`;
+const LOOKS = {
+  primary:
+    'bg-gold-500 text-navy-950 hover:bg-gold-300 ' +
+    'disabled:bg-navy-800 disabled:text-slate-300 aria-disabled:bg-navy-800 aria-disabled:text-slate-300 aria-disabled:hover:bg-navy-800 ' +
+    'light:disabled:bg-paper-200 light:disabled:text-slate-600 light:aria-disabled:bg-paper-200 light:aria-disabled:text-slate-600 light:aria-disabled:hover:bg-paper-200',
+  secondary:
+    'border border-paper/50 text-paper hover:border-paper hover:bg-paper/[0.06] ' +
+    'light:border-ink/45 light:text-ink light:hover:border-ink light:hover:bg-ink/[0.04] ' +
+    'disabled:opacity-60 aria-disabled:opacity-60',
+};
+export default function Button({ to, href, variant = 'primary', children, className = '', disabled, ...rest }) {
+  const look = LOOKS[variant] || LOOKS.primary;
+  const cls =
+    'group inline-flex min-h-12 items-center justify-between gap-5 px-6 py-3 text-[0.9375rem] font-semibold leading-tight tracking-[0.005em] ' +
+    'transition-colors duration-300 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed ' +
+    `${look} ${className}`;
   const inner = (
     <>
       <span>{children}</span>
-      <Arrow className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1 group-disabled:translate-x-0" />
+      <Arrow className="shrink-0 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1 group-disabled:translate-x-0 group-aria-disabled:translate-x-0" />
     </>
   );
   if (to) {

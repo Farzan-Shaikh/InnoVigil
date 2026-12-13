@@ -1,14 +1,18 @@
 import { useEffect, useRef } from 'react';
-import BinaryReveal from '../motion/BinaryReveal.jsx';
+import { useLocation } from 'react-router';
 import { TransitionLink } from '../motion/PageTransition.jsx';
 import { startScroll, stopScroll } from '../motion/SmoothScroll.jsx';
+import { Arrow } from '../ui/ArrowLink.jsx';
 import { primaryNav } from '../../content/navigation.js';
 import { company } from '../../content/company.js';
 import { appStore, useAppStore } from '../../lib/store.js';
 
-/** Full-screen mobile navigation: numbered links that decode in on open. */
+const ITEMS = [{ to: '/', label: 'Home' }, ...primaryNav.map(({ to, label }) => ({ to, label }))];
+
+/** Full-screen mobile navigation (modal dialog). */
 export default function MobileMenu() {
   const open = useAppStore((s) => s.menuOpen);
+  const { pathname } = useLocation();
   const ref = useRef(null);
 
   useEffect(() => {
@@ -57,6 +61,8 @@ export default function MobileMenu() {
     };
   }, [open]);
 
+  const close = () => appStore.set({ menuOpen: false });
+
   return (
     <div
       id="mobile-menu"
@@ -64,37 +70,42 @@ export default function MobileMenu() {
       role="dialog"
       aria-modal="true"
       aria-label="Site navigation"
+      data-theme="dark"
       hidden={!open}
-      className="fixed inset-0 z-[39] flex flex-col bg-ink-950 pt-16 text-paper md:hidden"
+      className="fixed inset-0 z-[39] flex flex-col overflow-y-auto overscroll-contain bg-navy-975 pt-[var(--header-safe)] text-paper md:hidden"
     >
       {open ? (
         <>
-          <nav aria-label="Mobile" className="shell flex flex-1 flex-col justify-center">
+          <nav aria-label="Mobile" className="shell flex flex-1 flex-col justify-center py-6">
             <ul className="border-t border-line">
-              {[{ to: '/', label: 'Home', index: '00' }, ...primaryNav].map((item, i) => (
-                <li key={item.to} className="border-b border-line">
-                  <TransitionLink
-                    to={item.to}
-                    onClick={() => appStore.set({ menuOpen: false })}
-                    className="flex min-h-[4.25rem] items-baseline gap-4 py-3"
-                  >
-                    <span className="type-label w-8 text-fog">{item.index}</span>
-                    <BinaryReveal
-                      as="span"
-                      text={item.label}
-                      trigger="mount"
-                      delay={0.05 + i * 0.05}
-                      stagger={26}
-                      scramble={180}
-                      className="type-display text-[clamp(2rem,10vw,3.2rem)] leading-none"
-                    />
-                  </TransitionLink>
-                </li>
-              ))}
+              {ITEMS.map((item, i) => {
+                const active = pathname === item.to;
+                return (
+                  <li key={item.to} className="iv-rise border-b border-line" style={{ animationDelay: `${0.04 + i * 0.04}s` }}>
+                    <TransitionLink
+                      to={item.to}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={close}
+                      className="group flex min-h-[3.75rem] items-center justify-between gap-4 py-3 short:min-h-12 short:py-2"
+                    >
+                      <span className="relative pb-1.5 type-heading text-[clamp(1.75rem,8.4vw,2.4rem)] leading-tight short:text-2xl">
+                        {item.label}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gold-500 transition-transform duration-500 ease-[var(--ease-out-expo)] ${
+                            active ? 'scale-x-100' : 'scale-x-0'
+                          }`}
+                        />
+                      </span>
+                      <Arrow className={`h-3 transition-[opacity,transform] duration-300 group-active:translate-x-1 ${active ? 'opacity-0' : 'opacity-60'}`} />
+                    </TransitionLink>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
-          <div className="shell flex items-end justify-between gap-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8">
-            <p className="type-label text-fog">
+          <div className="shell flex items-end justify-between gap-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6">
+            <p className="text-small text-slate-300">
               {company.tagline}
               <br />
               {company.registeredOffice.city}, {company.registeredOffice.region}
@@ -102,12 +113,13 @@ export default function MobileMenu() {
             {/* Inside the dialog so screen-reader and switch users can always close it. */}
             <button
               type="button"
-              onClick={() => appStore.set({ menuOpen: false })}
-              className="type-nav -mr-2 inline-flex min-h-11 items-center gap-3 px-2 text-paper"
+              onClick={close}
+              className="inline-flex min-h-11 shrink-0 items-center gap-2.5 border border-paper/40 px-4 text-[0.9375rem] font-semibold transition-colors hover:border-paper"
             >
               Close menu
-              <span aria-hidden="true" className="text-lg leading-none">
-                ×
+              <span aria-hidden="true" className="relative block size-3">
+                <span className="absolute left-0 top-1/2 h-px w-full rotate-45 bg-current" />
+                <span className="absolute left-0 top-1/2 h-px w-full -rotate-45 bg-current" />
               </span>
             </button>
           </div>

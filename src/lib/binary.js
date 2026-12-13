@@ -52,6 +52,19 @@ export function randomBit(rng = Math.random) {
 }
 
 /**
+ * Class name for the k-th glyph: a string applies to every glyph, an array is
+ * cycled per glyph (e.g. mixed gold and blue digits). Empty values give undefined.
+ */
+export function cycleClass(value, index) {
+  if (Array.isArray(value)) {
+    if (value.length === 0) return undefined;
+    const i = Number.isInteger(index) ? ((index % value.length) + value.length) % value.length : 0;
+    return value[i] || undefined;
+  }
+  return value || undefined;
+}
+
+/**
  * Splits a line into segments. `*word*` marks an accent; the asterisks are removed.
  * Unpaired asterisks are kept as literal text.
  *   parseMarkup('One *Two* three') → [{ text: 'One ', accent: false }, { text: 'Two', accent: true }, { text: ' three', accent: false }]

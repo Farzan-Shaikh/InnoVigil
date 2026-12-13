@@ -62,14 +62,31 @@ test('mobile menu text has no unverified claims either', async ({ browser }) => 
   await context.close();
 });
 
-test('footer states the 3D camera model is illustrative, on every route', async ({ page }) => {
+test('footer states the 3D camera model and photographs are illustrative, on every route', async ({ page }) => {
   for (const route of ROUTES) {
     await open(page, route.path);
-    await expect(page.locator('footer'), route.path).toContainText('3D camera model shown for illustration only');
+    await expect(page.locator('footer'), route.path).toContainText(
+      '3D camera model and photographs are illustrative and do not show InnoVigil projects.',
+    );
   }
 });
 
-test('home hero caption labels the model as illustrative', async ({ page }) => {
+test('home hero has no caption; the camera still is described as illustrative', async ({ page }) => {
   await open(page, '/');
-  await expect(page.locator('main section[aria-labelledby="hero-title"] figcaption')).toContainText(/Illustrative 3D model/i);
+  const hero = page.locator('main section[aria-labelledby="hero-title"]');
+  await expect(hero.locator('figcaption')).toHaveCount(0);
+  await expect(hero.locator('figure img')).toHaveAttribute('alt', /Illustrative 3D model/i);
+});
+
+test('credibility sections stay unpublished: no brand or project section renders', async ({ page }) => {
+  for (const path of ['/', '/about']) {
+    await open(page, path);
+    await expect(page.locator('[data-section="brand-portfolio"], [data-section="project-experience"]'), path).toHaveCount(0);
+  }
+});
+
+test('the development preview route is not part of the production build', async ({ page }) => {
+  await open(page, '/__preview/credibility');
+  expect(await page.evaluate(() => document.querySelector('main h1')?.querySelector('.sr-only')?.textContent)).toBe('Page not found.');
+  await expect(page.locator('main')).not.toContainText(/fixture/i);
 });

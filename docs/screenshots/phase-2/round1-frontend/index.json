@@ -1,0 +1,244 @@
+﻿{
+    "captured":  "2026-12-13T00:45:35.476Z",
+    "source":  "http://localhost:4176 (production build, vite preview), ?intro=0, static stage (headless SwiftShader), prefers-reduced-motion",
+    "note":  "\u003cname\u003e.png is the first viewport; \u003cname\u003e-page.png is the whole page tiled into columns (desktop at 50 %).",
+    "shots":  [
+                  {
+                      "route":  "/",
+                      "viewport":  "390x844",
+                      "files":  [
+                                    "home-390x844.png",
+                                    "home-390x844-page.png"
+                                ],
+                      "pageHeight":  7831
+                  },
+                  {
+                      "route":  "/about",
+                      "viewport":  "390x844",
+                      "files":  [
+                                    "about-390x844.png",
+                                    "about-390x844-page.png"
+                                ],
+                      "pageHeight":  7345
+                  },
+                  {
+                      "route":  "/solutions",
+                      "viewport":  "390x844",
+                      "files":  [
+                                    "solutions-390x844.png",
+                                    "solutions-390x844-page.png"
+                                ],
+                      "pageHeight":  6385
+                  },
+                  {
+                      "route":  "/industries",
+                      "viewport":  "390x844",
+                      "files":  [
+                                    "industries-390x844.png",
+                                    "industries-390x844-page.png"
+                                ],
+                      "pageHeight":  6973
+                  },
+                  {
+                      "route":  "/leadership",
+                      "viewport":  "390x844",
+                      "files":  [
+                                    "leadership-390x844.png",
+                                    "leadership-390x844-page.png"
+                                ],
+                      "pageHeight":  5323
+                  },
+                  {
+                      "route":  "/contact",
+                      "viewport":  "390x844",
+                      "files":  [
+                                    "contact-390x844.png",
+                                    "contact-390x844-page.png"
+                                ],
+                      "pageHeight":  3532
+                  },
+                  {
+                      "route":  "/this-page-does-not-exist",
+                      "viewport":  "390x844",
+                      "files":  [
+                                    "404-390x844.png",
+                                    "404-390x844-page.png"
+                                ],
+                      "pageHeight":  1879
+                  },
+                  {
+                      "route":  "/",
+                      "viewport":  "1440x900",
+                      "files":  [
+                                    "home-1440x900.png",
+                                    "home-1440x900-page.png"
+                                ],
+                      "pageHeight":  7006
+                  },
+                  {
+                      "route":  "/about",
+                      "viewport":  "1440x900",
+                      "files":  [
+                                    "about-1440x900.png",
+                                    "about-1440x900-page.png"
+                                ],
+                      "pageHeight":  6509
+                  },
+                  {
+                      "route":  "/solutions",
+                      "viewport":  "1440x900",
+                      "files":  [
+                                    "solutions-1440x900.png",
+                                    "solutions-1440x900-page.png"
+                                ],
+                      "pageHeight":  5586
+                  },
+                  {
+                      "route":  "/industries",
+                      "viewport":  "1440x900",
+                      "files":  [
+                                    "industries-1440x900.png",
+                                    "industries-1440x900-page.png"
+                                ],
+                      "pageHeight":  4932
+                  },
+                  {
+                      "route":  "/leadership",
+                      "viewport":  "1440x900",
+                      "files":  [
+                                    "leadership-1440x900.png",
+                                    "leadership-1440x900-page.png"
+                                ],
+                      "pageHeight":  4296
+                  },
+                  {
+                      "route":  "/contact",
+                      "viewport":  "1440x900",
+                      "files":  [
+                                    "contact-1440x900.png",
+                                    "contact-1440x900-page.png"
+                                ],
+                      "pageHeight":  2545
+                  },
+                  {
+                      "route":  "/this-page-does-not-exist",
+                      "viewport":  "1440x900",
+                      "files":  [
+                                    "404-1440x900.png",
+                                    "404-1440x900-page.png"
+                                ],
+                      "pageHeight":  1413
+                  },
+                  {
+                      "route":  "/",
+                      "viewport":  "320x568",
+                      "files":  [
+                                    "home-320x568.png",
+                                    "home-320x568-page.png"
+                                ],
+                      "pageHeight":  8262
+                  },
+                  {
+                      "route":  "/industries",
+                      "viewport":  "320x568",
+                      "files":  [
+                                    "industries-320x568.png",
+                                    "industries-320x568-page.png"
+                                ],
+                      "pageHeight":  7599
+                  },
+                  {
+                      "route":  "/contact",
+                      "viewport":  "320x568",
+                      "files":  [
+                                    "contact-320x568.png",
+                                    "contact-320x568-page.png"
+                                ],
+                      "pageHeight":  3836
+                  },
+                  {
+                      "route":  "/",
+                      "viewport":  "768x1024",
+                      "files":  [
+                                    "home-768x1024.png",
+                                    "home-768x1024-page.png"
+                                ],
+                      "pageHeight":  7903
+                  },
+                  {
+                      "route":  "/industries",
+                      "viewport":  "768x1024",
+                      "files":  [
+                                    "industries-768x1024.png",
+                                    "industries-768x1024-page.png"
+                                ],
+                      "pageHeight":  5196
+                  },
+                  {
+                      "route":  "/contact",
+                      "viewport":  "768x1024",
+                      "files":  [
+                                    "contact-768x1024.png",
+                                    "contact-768x1024-page.png"
+                                ],
+                      "pageHeight":  3015
+                  },
+                  {
+                      "route":  "/",
+                      "viewport":  "1024x768",
+                      "files":  [
+                                    "home-1024x768.png",
+                                    "home-1024x768-page.png"
+                                ],
+                      "pageHeight":  6395
+                  },
+                  {
+                      "route":  "/industries",
+                      "viewport":  "1024x768",
+                      "files":  [
+                                    "industries-1024x768.png",
+                                    "industries-1024x768-page.png"
+                                ],
+                      "pageHeight":  5017
+                  },
+                  {
+                      "route":  "/contact",
+                      "viewport":  "1024x768",
+                      "files":  [
+                                    "contact-1024x768.png",
+                                    "contact-1024x768-page.png"
+                                ],
+                      "pageHeight":  2495
+                  }
+              ],
+    "extras":  [
+                   {
+                       "file":  "state-menu-390.png",
+                       "note":  "390x844 /solutions, mobile menu open: no numbers, current page underlined in gold, close button inside the dialog"
+                   },
+                   {
+                       "file":  "state-header-light-1440.png",
+                       "note":  "1440x900 /about over a light section: on-light logo, gold-600 underline for the current page (About) and a hovered link (Industries)"
+                   },
+                   {
+                       "file":  "state-accordion-focus-1440.png",
+                       "note":  "1440x900 /solutions, keyboard focus moved with ArrowDown between accordion headers (blue focus ring on light)"
+                   },
+                   {
+                       "file":  "state-select-focus-1440.png",
+                       "note":  "1440x900 /contact, sector select focused and changed with ArrowDown (light colour scheme)"
+                   },
+                   {
+                       "file":  "state-chip-focus-1440.png",
+                       "note":  "1440x900 /contact, focus ring on an area-of-interest chip"
+                   },
+                   {
+                       "file":  "dev-preview-credibility-1440x900-page.png",
+                       "note":  "DEV-only /__preview/credibility (vite dev server): BrandPortfolio and ProjectExperience with fictional fixtures on light and dark surfaces; not in production builds"
+                   },
+                   {
+                       "file":  "dev-preview-credibility-390x844-page.png",
+                       "note":  "Same preview at 390x844"
+                   }
+               ]
+}

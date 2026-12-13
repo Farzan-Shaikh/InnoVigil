@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react';
-import { buildGlyphModel, createDecodePlan, mulberry32, randomBit } from '../../lib/binary.js';
+import { buildGlyphModel, createDecodePlan, cycleClass, mulberry32, randomBit } from '../../lib/binary.js';
 import { motion as motionTokens } from '../../design/tokens.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { observeInView } from '../../hooks/useInView.js';
@@ -317,6 +317,9 @@ function createController({ root, visual, chars, opts, onDone }) {
  * @param {string} [props.as='div']
  * @param {string[]} [props.lines] Lines of text; `*word*` marks an accent.
  * @param {string} [props.text] Single line alternative to `lines`.
+ * @param {string} [props.accentClassName='text-accent'] Class for `*accent*` glyphs (themed: gold on dark, navy on light).
+ * @param {string|string[]} [props.digitClassName='text-gold-500'] Class for the binary digits; an array is
+ *   cycled per character, e.g. ['text-gold-500', 'text-blue-300'] for mixed gold and blue digits.
  * @param {'inview'|'mount'|'manual'} [props.trigger='inview']
  * @param {'hidden'|'binary'} [props.initial='hidden']
  * @param {'decode'|'encode'} [props.mode='decode']
@@ -329,8 +332,8 @@ export default function BinaryReveal({
   text,
   className,
   lineClassName,
-  accentClassName = 'text-signal',
-  digitClassName = 'text-signal',
+  accentClassName = 'text-accent',
+  digitClassName = 'text-gold-500',
   trigger = 'inview',
   play,
   delay = 0,
@@ -430,7 +433,7 @@ export default function BinaryReveal({
                   ))}
                   <span style={S_DIGITS}>
                     {word.chars.map((c) => (
-                      <span key={c.i} className={digitClassName} style={S_DIGIT} />
+                      <span key={c.i} className={cycleClass(digitClassName, c.i)} style={S_DIGIT} />
                     ))}
                   </span>
                 </span>

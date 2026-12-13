@@ -75,6 +75,86 @@ for (const vp of [
   });
 }
 
+/*
+ * Mobile sharpness (Phase 2): the drawing buffer used to be capped at 1.15 px
+ * per CSS px on phones and then lowered by the old performance monitor to 0.9.
+ * On a 3× phone the buffer must now hold at least 2 px per CSS px, even on
+ * SwiftShader, where every frame is slow (adaptive declines stop at the floor).
+ */
+test.describe('phone 390x844 at 3x (iPhone-like: 4 cores, no deviceMemory)', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+
+  test('drawing buffer keeps ≥ 2 px per CSS px and the camera is drawn', async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
+    const errors = trackErrors(page);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 });
+      Object.defineProperty(navigator, 'deviceMemory', { get: () => undefined });
+    });
+    await open(page, '/', { intro: '0', webgl: 'force' });
+    const canvas = page.locator('[data-stage="webgl"] canvas');
+    await expect(canvas).toHaveCount(1, { timeout: 30_000 });
+    // Long enough for several adaptive-resolution windows on a slow renderer.
+    const samples = [];
+    for (let i = 0; i < 8; i += 1) {
+      await page.waitForTimeout(1_000);
+      samples.push(await canvas.evaluate((c) => +(c.width / c.clientWidth).toFixed(3)));
+    }
+    const host = await page.locator('[data-stage="webgl"]').evaluate((el) => ({ ...el.dataset }));
+    const antialias = await canvas.evaluate((c) => (c.getContext('webgl2') || c.getContext('webgl'))?.getContextAttributes()?.antialias ?? null);
+    await attachJson(testInfo, 'buffer-density.json', { samples, host, antialias });
+    testInfo.annotations.push({ type: 'density', description: `buffer px per CSS px over 8 s: ${samples.join(', ')}; ${JSON.stringify(host)}` });
+    expect(Math.min(...samples), 'buffer px per CSS px never below 2').toBeGreaterThanOrEqual(2);
+    expect(Number(host.dprFloor)).toBeGreaterThanOrEqual(2);
+    expect(Number(host.dprTarget)).toBeLessThanOrEqual(2.5); // not blindly native 3×
+    expect(antialias, 'antialiasing on').toBe(true);
+
+    // The camera is drawn in its slot at this density.
+    await page.addStyleTag({ content: 'main, header, footer { visibility: hidden !important; }' });
+    await page.waitForTimeout(600);
+    const png = await page.screenshot({ clip: await page.locator(HERO_SLOT).boundingBox() });
+    await testInfo.attach('hero-slot-3x.png', { body: png, contentType: 'image/png' });
+    const stats = await lumaStats(png);
+    expect(stats.stdevLuma, 'hero slot is not a flat colour').toBeGreaterThan(8);
+    expect(stats.brightFraction, 'bright pixels from the camera body').toBeGreaterThan(0.01);
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+});
+
+test.describe('desktop 1440x900 orb preset "off"', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('the frame loop idles once the orbs are gone and nothing is anchored nearby, and wakes again', async ({ page }) => {
+    test.setTimeout(120_000);
+    await open(page, '/', { intro: '0', webgl: 'force' });
+    const host = page.locator('[data-stage="webgl"]');
+    await expect(host.locator('canvas')).toHaveCount(1, { timeout: 30_000 });
+    await expect.poll(() => host.getAttribute('data-loop'), { timeout: 20_000 }).toBe('live');
+    // Every section asks for no orbs; scroll to the last section, far from the camera slots.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('[data-orbs]')) {
+        el.dataset.orbsWas = el.dataset.orbs;
+        el.dataset.orbs = 'off';
+      }
+      const sections = document.querySelectorAll('main [data-orbs]');
+      sections[sections.length - 1].scrollIntoView({ block: 'start' });
+    });
+    await expect.poll(() => host.getAttribute('data-loop'), { timeout: 45_000, intervals: [500] }).toBe('idle');
+    // A preset that needs orbs wakes the stage.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('[data-orbs]')) el.dataset.orbs = el.dataset.orbsWas;
+    });
+    await expect.poll(() => host.getAttribute('data-loop'), { timeout: 10_000 }).not.toBe('idle');
+    // So does a camera anchor coming back into view.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('[data-orbs]')) el.dataset.orbs = 'off';
+    });
+    await expect.poll(() => host.getAttribute('data-loop'), { timeout: 45_000, intervals: [500] }).toBe('idle');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => host.getAttribute('data-loop'), { timeout: 10_000 }).toBe('live');
+  });
+});
+
 test('startup with the WebGL stage (?intro=1&webgl=force) still hands over within 6 s', async ({ page }, testInfo) => {
   await page.addInitScript(installIntroProbe);
   await page.goto('/?intro=1&webgl=force', { waitUntil: 'commit' });

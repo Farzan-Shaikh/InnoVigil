@@ -40,15 +40,20 @@ export const appStore = createStore({
   stage: 'idle',
   // Supplied GLB: 'idle' | 'ready' | 'failed'
   cameraModel: 'idle',
-  // 3D crest geometry on the stage (built in idle time): 'idle' | 'ready'
+  // 3D crest on the stage (geometry built in idle time, programs linked): 'idle' | 'ready'
   crest: 'idle',
+  // Whether the startup sequence can still use the 3D crest: 'open' until it has
+  // shown the flat emblem instead ('closed'); the crest then waits for the hand-over.
+  introCrest: 'open',
   // Mobile navigation overlay
   menuOpen: false,
   // Theme of the section under the header: 'dark' | 'light'
   headerTheme: 'dark',
-  // Route transition overlay: 'idle' | 'cover' | 'reveal'
+  // Route transition overlay: 'idle' | 'cover' (wiping in over the page) |
+  // 'hold' (fully covering: the route changes underneath) | 'reveal' (wiping away)
   transition: 'idle',
-  // Current pathname, mirrored for the stage (which lives outside the router tree)
+  // Current pathname, mirrored for the stage (which lives outside the router tree).
+  // Updated in the same React commit as the page itself (a layout effect).
   pathname: '/',
 });
 

@@ -146,10 +146,12 @@ test.describe('startup sequence (default motion)', () => {
     await expect(page.locator('html')).not.toHaveAttribute('data-intro', /.*/, { timeout: HANDOVER_LIMIT_MS + 2_000 });
   });
 
-  test('custom cursor is present and html uses Lenis (contrast for the reduced-motion case)', async ({ page }) => {
+  test('no custom cursor (final round: native cursors) and html uses Lenis (contrast for the reduced-motion case)', async ({ page }) => {
     await page.goto('/?intro=0');
     await page.waitForSelector('main h1');
-    await expect(page.locator('[data-cursor-root]')).toHaveCount(1);
+    await expect(page.locator('[data-cursor-root]')).toHaveCount(0);
+    // The page never hides the native cursor.
+    expect(await page.evaluate(() => [...document.querySelectorAll('html, body, main, header, a, button')].some((el) => getComputedStyle(el).cursor === 'none'))).toBe(false);
     await expect(page.locator('html')).toHaveClass(/\blenis\b/);
   });
 });

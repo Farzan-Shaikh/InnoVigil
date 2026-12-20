@@ -21,6 +21,9 @@ export const home = {
     title: 'Ten security solutions, designed to work together',
     intro:
       'Surveillance, access, safety, networks and analytics are designed to share information, so the people responsible for a site see one picture instead of ten.',
+    // Shown with photographs on the Home page (the systems named in the hero); the other four are listed below them.
+    featured: ['cctv', 'access-control', 'fire-life-safety', 'intrusion-detection', 'ai-video-analytics', 'command-control'],
+    more: 'Also',
     link: { to: '/solutions', label: 'All solutions and services' },
   },
   lifecycle: {
@@ -29,13 +32,8 @@ export const home = {
   },
   industries: {
     title: 'Sectors InnoVigil designs for',
-    intro:
-      'Offices, banks, factories, hospitals and housing societies each have their own risks and routines. These are the sectors the solutions are designed for, not a list of clients.',
+    intro: 'Offices, banks, factories, hospitals and housing societies each have their own risks and routines.',
     link: { to: '/industries', label: 'How each sector is approached' },
-  },
-  leadership: {
-    title: 'Founded on experience in security and finance',
-    link: { to: '/leadership', label: 'Meet the founders' },
   },
 };
 
@@ -61,17 +59,14 @@ export const about = {
     link: { to: '/solutions', label: 'Services in detail' },
   },
   why: { title: 'Why work with InnoVigil' },
-  registration: {
-    title: 'Company information',
-    pending: 'Further registration particulars will be published once verified.',
-  },
+  // CIN and incorporation date are added to these rows once verified (publication.flags).
+  registration: { title: 'Company information' },
 };
 
 export const solutionsPage = {
   hero: {
     lines: ['Designed,', 'installed,', '*supported*.'],
-    intro:
-      'Ten solution categories and the services that carry them from consultation to long-term support. Each system is scoped to the site, then integrated so the parts work together.',
+    intro: 'Ten solution categories, and the services that carry each one from consultation to long-term support.',
     figures: ['cctv', 'access-control', 'ai-video-analytics', 'command-control'],
   },
   index: { title: 'Ten solutions, integrated into one system' },
@@ -83,17 +78,20 @@ export const solutionsPage = {
 export const industriesPage = {
   hero: {
     lines: ['Every site', 'has its own', '*risks*.'],
-    intro:
-      'Every environment carries different risks, routines and people. These are the sectors InnoVigil designs for, and the security considerations that shape each system.',
+    intro: 'The sectors InnoVigil designs for, and what shapes the security of each one.',
   },
-  list: {
-    title: 'Twelve sectors and what shapes their security',
-    intro: 'The sectors below show where InnoVigil’s solutions apply. They are not a list of clients.',
-  },
-  interlude: {
-    title: 'Each design starts from the site: its risks, its routines and the people who use it.',
-  },
-  labels: { solutions: 'Relevant solutions' },
+  list: { title: 'Twelve sectors and what shapes their security' },
+  // Display grouping of the twelve sectors (ids from src/content/industries.js; each appears once).
+  groups: [
+    { id: 'business', title: 'Business and commerce', industries: ['corporate-it', 'banking-finance', 'retail-malls', 'hospitality'] },
+    {
+      id: 'industry',
+      title: 'Industry and infrastructure',
+      industries: ['manufacturing', 'logistics-warehousing', 'real-estate-construction', 'infrastructure'],
+    },
+    { id: 'public', title: 'Public services and homes', industries: ['government-defence', 'education', 'healthcare', 'residential'] },
+  ],
+  labels: { details: 'What shapes security', solutions: 'Relevant solutions' },
 };
 
 export const leadershipPage = {
@@ -101,7 +99,7 @@ export const leadershipPage = {
     lines: ['Led by its', '*founders*.'],
     intro: 'InnoVigil Technologies is led by its two founders and directors.',
   },
-  labels: { designation: 'Designation', responsibilities: 'Responsibilities', focus: 'Focus areas' },
+  labels: { designation: 'Designation', responsibilities: 'Responsibilities', focus: 'Focus areas', biography: 'Full biography' },
 };
 
 export const contactPage = {
@@ -136,5 +134,7 @@ export const notFound = {
 
 export const footer = {
   summary: 'Electronic security, surveillance and system integration: consultation, design, installation and long-term support.',
-  disclaimer: '3D camera model and photographs are illustrative and do not show InnoVigil projects.',
+  office: 'Registered office',
+  map: 'Open in Google Maps',
+  top: 'Back to top',
 };

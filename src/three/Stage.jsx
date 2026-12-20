@@ -6,11 +6,13 @@ import { deviceTier, isHandheld, resolutionPolicy, wantsAntialias } from '../lib
 import { prefersReducedMotion } from '../hooks/useReducedMotion.js';
 import StudioEnvironment from './StudioEnvironment.jsx';
 import Orbs from './Orbs.jsx';
-import CCTVCamera from './CCTVCamera.jsx';
+import CCTVCamera, { CameraLights } from './CCTVCamera.jsx';
 import { loadCameraModel } from './loadCameraModel.js';
 import Emblem3D from './Emblem3D.jsx';
 import { createDprGovernor } from './adaptiveDpr.js';
-import { anchorsNeedFrames, installSignalListeners, sampleLayout, signals } from './stageSignals.js';
+import { anchorsNeedFrames, installSignalListeners, onStageWake, sampleLayout, signals, stageAwake, wakeStage } from './stageSignals.js';
+import { STAGE } from './frame.js';
+import { releaseStagePMREM, stagePMREM } from './warmup.js';
 
 /*
  * The single shared WebGL context. Fixed behind all content, never receives
@@ -35,15 +37,25 @@ import { anchorsNeedFrames, installSignalListeners, sampleLayout, signals } from
  *            only seen as soft shapes through a 42 px blur
  *   still    reduced motion → render on demand, in short bursts after scroll,
  *            resize or route changes so objects settle into their anchors
- *   live     otherwise → every display frame
+ *   live     the startup sequence, input (pointer, touch, scrolling), a route
+ *            change, an entrance or an orb layout change (wakeStage requests,
+ *            ./stageSignals.js) → every display frame
+ *   ambient  otherwise → ~30 fps: only slow drift is moving (orbs, the camera's
+ *            idle sweep, the crest's sway), well under a pixel per frame. On the
+ *            144 Hz test laptop this cut the stage's idle main-thread time by
+ *            about four fifths.
  */
 const IDLE_AFTER_MS = 1200; // lets fades finish before the loop stops
+const AMBIENT_MS = 33; // ~30 fps
+const FROSTED_MS = 66; // ~15 fps
+const ROUTE_WAKE_MS = 2500; // a new page: anchors, fades and orb layouts settle
 
 function StageController({ reduced, hostRef }) {
   const setLoop = useThree((s) => s.setFrameloop);
   const clock = useThree((s) => s.clock);
   const invalidate = useThree((s) => s.invalidate);
   const frames = useRef(0);
+  const readyFrames = useRef(0);
   const burst = useRef(0);
   const lastY = useRef(typeof window !== 'undefined' ? window.scrollY : 0);
   const lastAt = useRef(0);
@@ -73,7 +85,10 @@ function StageController({ reduced, hostRef }) {
       else if (next === 'live') setFrameloop('always');
       else {
         setFrameloop('demand');
-        if (next === 'frosted') throttle = window.setInterval(() => invalidate(), 66);
+        if (next === 'frosted' || next === 'ambient') {
+          invalidate();
+          throttle = window.setInterval(() => invalidate(), next === 'frosted' ? FROSTED_MS : AMBIENT_MS);
+        }
       }
     };
     const update = () => {
@@ -99,7 +114,8 @@ function StageController({ reduced, hostRef }) {
         apply('still');
         burst.current = 45;
         invalidate();
-      } else apply('live');
+      } else if (appStore.get().intro !== 'done' || stageAwake()) apply('live');
+      else apply('ambient');
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -108,12 +124,23 @@ function StageController({ reduced, hostRef }) {
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     // Route changes swap sections without scrolling.
-    const unsubscribe = appStore.subscribe(schedule);
+    let route = '';
+    const unsubscribe = appStore.subscribe(() => {
+      const { pathname, transition } = appStore.get();
+      const next = `${pathname}|${transition}`;
+      if (next !== route) {
+        route = next;
+        wakeStage(ROUTE_WAKE_MS);
+      }
+      schedule();
+    });
+    const offWake = onStageWake(schedule);
     const interval = window.setInterval(schedule, 700);
     return () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       unsubscribe();
+      offWake();
       window.clearInterval(interval);
       window.clearInterval(throttle);
       if (raf) cancelAnimationFrame(raf);
@@ -130,9 +157,10 @@ function StageController({ reduced, hostRef }) {
     signals.scrollY = y;
     signals.scrollVelocity += (v - signals.scrollVelocity) * 0.12;
     frames.current += 1;
-    // Two rendered frames: environment map compiled and orbs on screen.
-    if (frames.current === 3 && appStore.get().stage !== 'ready') appStore.set({ stage: 'ready' });
-    if (frames.current < 4 || burst.current > 0) {
+    // Two frames drawn with the compiled orbs: the startup backdrop can give way to the stage.
+    if (signals.orbsReady) readyFrames.current += 1;
+    if (readyFrames.current === 2 && appStore.get().stage !== 'ready') appStore.set({ stage: 'ready' });
+    if (frames.current < 4 || readyFrames.current < 3 || burst.current > 0) {
       burst.current = Math.max(0, burst.current - 1);
       invalidate();
     }
@@ -177,6 +205,8 @@ function AdaptiveResolution({ policy, onChange }) {
  */
 function CameraModel({ isMobile, touch, reduced }) {
   const [gltf, setGltf] = useState(null);
+  // The camera's lights exist from the stage's first frame (see CameraLights).
+  const lightsRef = useRef({ key: null, edge: null, rim: null, kick: null });
   useEffect(() => {
     let cancelled = false;
     loadCameraModel().then(
@@ -191,11 +221,15 @@ function CameraModel({ isMobile, touch, reduced }) {
       cancelled = true;
     };
   }, []);
-  if (!gltf) return null;
   return (
-    <CameraBoundary>
-      <CCTVCamera gltf={gltf} isMobile={isMobile} touch={touch} reduced={reduced} />
-    </CameraBoundary>
+    <>
+      <CameraLights lightsRef={lightsRef} />
+      {gltf ? (
+        <CameraBoundary>
+          <CCTVCamera gltf={gltf} lightsRef={lightsRef} isMobile={isMobile} touch={touch} reduced={reduced} />
+        </CameraBoundary>
+      ) : null}
+    </>
   );
 }
 
@@ -227,6 +261,40 @@ function ContextGuard() {
     };
     canvas.addEventListener('webglcontextlost', lost);
     return () => canvas.removeEventListener('webglcontextlost', lost);
+  }, [gl]);
+  return null;
+}
+
+/**
+ * Mounts its children `frames` animation frames after the canvas. The startup
+ * animation shares the main thread with the stage, so its set-up is spread over
+ * separate tasks instead of one long one: the canvas first, then the studio
+ * environment (six renders into a cube map), then the orbs and the crest
+ * (materials, geometry). Nothing is drawn any earlier either way: the orbs and
+ * the crest wait for their shaders (./warmup.js).
+ */
+function Deferred({ frames = 1, children }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let left = frames;
+    let id = 0;
+    const tick = () => {
+      left -= 1;
+      if (left <= 0) setOn(true);
+      else id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [frames]);
+  return on ? children : null;
+}
+
+/** Starts preparing the shared PMREM filters before anything needs them (./warmup.js) and frees them with the stage. */
+function Warmup() {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    stagePMREM(gl);
+    return () => releaseStagePMREM(gl);
   }, [gl]);
   return null;
 }
@@ -286,23 +354,33 @@ export default function Stage() {
         dpr={dpr}
         // 'default' lets dual-GPU laptops stay on the integrated GPU for ambient visuals.
         gl={{ antialias, alpha: true, powerPreference: 'default', stencil: false }}
-        camera={{ fov: 30, position: [0, 0, 20], near: 0.1, far: 80 }}
+        camera={STAGE.camera}
         style={{ pointerEvents: 'none' }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.05;
+          gl.toneMappingExposure = STAGE.exposure;
           gl.setClearColor(0x000000, 0);
+          // A synchronous GPU query: cheap now, but ~0.12 s later, when it waits for
+          // queued shader work (three.js caches the answer).
+          gl.capabilities.getMaxAnisotropy();
         }}
       >
+        <Warmup />
         <AdaptiveResolution policy={policy} onChange={setDpr} />
         <StageController reduced={reduced} hostRef={host} />
         <ContextGuard />
-        <StudioEnvironment resolution={tier === 'low' ? 128 : 256} />
-        <ambientLight intensity={0.12} />
-        <directionalLight position={[6, 8, 6]} intensity={0.6} color="#ffffff" />
-        <Orbs isMobile={isMobile} tier={tier} reduced={reduced} />
+        <ambientLight intensity={STAGE.ambient} />
+        <directionalLight position={STAGE.sun.position} intensity={STAGE.sun.intensity} color={STAGE.sun.color} />
+        {/* Lights only until the model has loaded: every light is in the scene from the start. */}
         <CameraModel isMobile={isMobile} touch={touch} reduced={reduced} />
-        <Emblem3D reduced={reduced} />
+        <Deferred frames={1}>
+          <StudioEnvironment resolution={tier === 'low' ? 128 : 256} />
+        </Deferred>
+        {/* After the environment: the orbs' programs depend on it. */}
+        <Deferred frames={3}>
+          <Orbs isMobile={isMobile} tier={tier} reduced={reduced} />
+          <Emblem3D reduced={reduced} />
+        </Deferred>
       </Canvas>
     </div>
   );

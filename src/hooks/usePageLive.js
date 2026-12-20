@@ -8,7 +8,7 @@ import { useAppStore } from '../lib/store.js';
 export function usePageLive() {
   const intro = useAppStore((s) => s.intro);
   const transition = useAppStore((s) => s.transition);
-  return intro === 'done' && transition !== 'cover';
+  return intro === 'done' && transition !== 'cover' && transition !== 'hold';
 }
 
 export default usePageLive;

@@ -9,7 +9,7 @@ React 19 (JavaScript/JSX) · Vite 8 · Tailwind CSS 4 · React Router 7 · GSAP 
 ## Requirements
 
 - Node.js 22.12 or later (tested on 22.16).
-- For end-to-end tests: Playwright's Chromium (`npx playwright install chromium`).
+- For end-to-end tests: Playwright's Chromium (`npx playwright install chromium`). For `npm run test:cross`, also WebKit and Firefox (`npx playwright install webkit firefox`).
 
 ## Run locally
 
@@ -37,14 +37,30 @@ npm run preview        # http://localhost:4173 (serves dist/)
 
 ```powershell
 npm run lint                                  # ESLint
-npm test                                      # Vitest unit tests (content rules, brand geometry, binary decoder)
-npm run build; npm run test:e2e               # Playwright (starts/reuses the preview server on :4173)
+npm test                                      # Vitest unit tests (content rules, brand geometry, binary decoder, 3D framing, orb presets)
+npm run build; npm run test:e2e               # Playwright, Chromium (starts/reuses the preview server on :4173)
 npx playwright test --project=webgl --no-deps # WebGL-only specs on their own
+npm run test:cross                            # WebKit (iPhone 13 profile, desktop) and Firefox (desktop), emulated
 npm run test:perf                             # FCP / LCP / CLS / bytes, needs `npm run preview` running
-npm run screenshots                           # docs/screenshots/, needs `npm run preview` running
+npm run screenshots                           # docs/screenshots/final-review/capture/ (or --out=<dir>), needs `npm run preview` running
 ```
 
-Results of the last run are in [docs/QA_REPORT.md](docs/QA_REPORT.md).
+`npm run screenshots` never writes into the earlier evidence folders (`docs/screenshots/*.png`, `docs/screenshots/phase-2/`). Results of the last run are in [docs/QA_REPORT.md](docs/QA_REPORT.md).
+
+### Enquiry form with an endpoint (mock)
+
+`tests/e2e/enquiry-configured.spec.js` checks validation, sending, success and failure against a build that has an endpoint. Nothing leaves the browser: the endpoint is on the reserved `.invalid` domain and the spec intercepts every request to it. Without `QA_ENQUIRY_ENDPOINT` the spec is skipped (6 skipped tests in a normal `npm run test:e2e`).
+
+```powershell
+$env:VITE_ENQUIRY_ENDPOINT='https://enquiry.mock.invalid/submit'
+npx vite build --outDir .research/final-review/build-mock
+npx vite preview --outDir .research/final-review/build-mock --port 4181 --strictPort --bypass-lock
+# in a second terminal:
+$env:QA_BASE_URL='http://localhost:4181'; $env:QA_ENQUIRY_ENDPOINT='https://enquiry.mock.invalid/submit'
+npx playwright test tests/e2e/enquiry-configured.spec.js --project=chromium
+```
+
+`--bypass-lock` lets this preview run next to the one on :4173 (Vite 8 otherwise allows one preview per project). Run `Remove-Item Env:VITE_ENQUIRY_ENDPOINT` before the next `npm run build`, or the mock endpoint ends up in `dist/`. Against this build, the `contact.spec.js` test that expects a disabled form fails, as it should.
 
 ## Configuration
 
@@ -64,13 +80,17 @@ Other switches live in code so that they are reviewed with the content:
 - `src/content/publication.js` → `flags.showRegistrationParticulars` (CIN and incorporation date; also requires `company.registration.verified`), `flags.portraitTreatment` (`'mono'` or `'colour'`).
 - `src/brand/config.js` → `useRedesign: false` reverts every logo placement to the original supplied logo.
 
+## Fonts
+
+Manrope Variable (headings) and Inter Variable (body, navigation, controls), both OFL, from `@fontsource-variable/manrope` and `@fontsource-variable/inter`. Only the Latin subsets are used. `src/styles/index.css` declares them (one woff2 file each, `font-display: swap`) together with metric-matched local fallbacks (`Manrope Fallback`, `Inter Fallback`), which keep line breaks stable while the files load. In builds, the `preloadFonts` plugin in `vite.config.js` adds `<link rel="preload">` tags for the two hashed files to `index.html`. Typography rules: [docs/PHASE2_DIRECTION.md](docs/PHASE2_DIRECTION.md) §3.
+
 ## Asset scripts
 
-| Command                   | Output                                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `npm run images`          | Founder portrait derivatives (AVIF/WebP, 480/800/1200) in `public/images/leadership/` from `references/`.  |
-| `npm run brand`           | Logo SVGs, favicon, app icons and OG image from `src/brand/crest.js` and `src/brand/wordmark.js`.          |
-| `npm run render:fallback` | Static stills of the supplied 3D camera for the no-WebGL fallback (`public/images/camera-fallback*.webp`). |
+| Command                   | Output                                                                                                                                                                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run images`          | Founder portrait derivatives (AVIF/WebP, 480/800/1200) in `public/images/leadership/` from `references/`.                                                                                                                                                    |
+| `npm run brand`           | Logo SVGs, favicon, app icons and OG image from `src/brand/crest.js` and `src/brand/wordmark.js`.                                                                                                                                                            |
+| `npm run render:fallback` | Stills of the supplied 3D camera, one set per camera slot (`public/images/camera-fallback-{hero,hero-phone,statement}-*.webp`, listed in `src/three/cameraStills.js`). Re-run after any change to a pose, the framing, materials, lights or the slot layout. |
 
 Original client files in `references/` are never modified.
 
@@ -94,16 +114,16 @@ Ready-made configuration:
 
 - **Apache:** enable `mod_rewrite` and add `FallbackResource /index.html` to the virtual host or `.htaccess`.
 
-Enable gzip or Brotli on the host (the WebGL chunk is about 1.07 MB raw, 288 KB gzip, 237 KB Brotli). Before going live, set `VITE_SITE_URL`, add `sitemap.xml` and reference it from `public/robots.txt`, and complete the publication checklist.
+Enable gzip or Brotli on the host (the WebGL chunk is about 1.07 MB raw, 289 KB gzip, 238 KB Brotli). Before going live, set `VITE_SITE_URL`, add `sitemap.xml` and reference it from `public/robots.txt`, and complete the publication checklist.
 
 ## Project map
 
 | Path              | Contents                                                                                                                                     |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/content/`    | All business copy and data (single source of truth).                                                                                         |
+| `src/content/`    | All business copy and data (single source of truth). Founder display names: `founders.js`.                                                   |
 | `src/pages/`      | Six routes plus the 404 page, lazily loaded except Home.                                                                                     |
-| `src/components/` | Layout (header, menu, footer), motion primitives (BinaryReveal, reveals, cursor, Lenis, route transitions), UI pieces, the startup sequence. |
-| `src/three/`      | The shared WebGL stage: orbs, CCTV camera rig, 3D emblem, static fallback.                                                                   |
+| `src/components/` | Layout (header, menu, footer), motion primitives (BinaryReveal, reveals, Lenis, route transitions), UI pieces, the startup sequence. |
+| `src/three/`      | The shared WebGL stage: orbs, CCTV camera (rig, poses, stills), 3D emblem, static fallback.                                                  |
 | `src/brand/`      | Emblem and wordmark geometry shared by SVG and three.js.                                                                                     |
 | `src/styles/`     | Design tokens (`tokens.css`) and global styles.                                                                                              |
 | `docs/`           | Architecture, brand, model notes, publication checklist, QA report, screenshots.                                                             |

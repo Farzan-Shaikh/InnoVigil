@@ -27,7 +27,7 @@ export default function MaskLines({
   lineClassName,
   delay = 0,
   stagger = 0.08,
-  duration = 1.1,
+  duration = 0.9,
   trigger = 'inview',
   threshold = 0.2,
   ...rest

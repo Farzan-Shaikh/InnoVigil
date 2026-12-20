@@ -52,49 +52,58 @@
 
   /* (The Phase-1 colour aliases were removed once no file in src/ used them.) */
 
-  /* Typefaces: Archivo only (no mono face on the site). */
+  /*
+   * Typefaces (self-hosted, SIL OFL, Latin subset only; faces in index.css).
+   *   display  Manrope Variable: page headlines, section headings, solution and founder names
+   *   sans     Inter Variable: body copy, navigation, controls, captions, forms, footer
+   * The "… Fallback" faces are Arial with Manrope's / Inter's metrics, so the
+   * swap from fallback to web font barely moves the layout. The logo is SVG
+   * outlines (Montserrat, src/brand) and never depends on these fonts.
+   */
   --font-*: initial;
   --font-display:
-    "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+    "Manrope Variable", "Manrope Fallback", "Helvetica Neue", Arial, sans-serif;
   --font-sans:
-    "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+    "Inter Variable", "Inter Fallback", "Helvetica Neue", Arial, sans-serif;
 
-  /* Fluid display scale (320px → 1920px) */
-  --text-display-2xl: clamp(3rem, 0.9rem + 10.2vw, 13.5rem);
-  --text-display-2xl--line-height: 0.88;
-  --text-display-xl: clamp(2.6rem, 1.1rem + 6.4vw, 9.25rem);
-  --text-display-xl--line-height: 0.9;
-  --text-display-lg: clamp(2.25rem, 1.05rem + 4.6vw, 6.75rem);
-  --text-display-lg--line-height: 0.92;
-  --text-display-md: clamp(1.85rem, 1.05rem + 2.9vw, 4.4rem);
-  --text-display-md--line-height: 0.96;
-  --text-display-sm: clamp(1.4rem, 1.05rem + 1.35vw, 2.4rem);
-  --text-display-sm--line-height: 1.02;
-  /* Sentence-case section headings (Phase 2). */
-  --text-heading-xl: clamp(2.1rem, 1.2rem + 3.6vw, 5.25rem);
-  --text-heading-xl--line-height: 1;
-  --text-heading-lg: clamp(1.85rem, 1.15rem + 2.6vw, 4rem);
-  --text-heading-lg--line-height: 1.04;
-  --text-heading-md: clamp(1.45rem, 1.05rem + 1.4vw, 2.5rem);
-  --text-heading-md--line-height: 1.1;
-  --text-heading-sm: clamp(1.15rem, 1rem + 0.5vw, 1.5rem);
-  --text-heading-sm--line-height: 1.2;
-  --text-lede: clamp(1.125rem, 1rem + 0.55vw, 1.5rem);
-  --text-lede--line-height: 1.45;
-  --text-body: 1rem;
+  /* Fluid display scale for sentence-case headlines (320px → 1920px). */
+  --text-display-2xl: clamp(2.75rem, 1.4rem + 4.8vw, 6.75rem);
+  --text-display-2xl--line-height: 1;
+  --text-display-xl: clamp(2.5rem, 1.3rem + 3.9vw, 5.75rem);
+  --text-display-xl--line-height: 1.02;
+  --text-display-lg: clamp(2.25rem, 1.2rem + 3.2vw, 4.75rem);
+  --text-display-lg--line-height: 1.03;
+  --text-display-md: clamp(1.85rem, 1.1rem + 2.3vw, 3.75rem);
+  --text-display-md--line-height: 1.05;
+  --text-display-sm: clamp(1.4rem, 1.05rem + 1.2vw, 2.25rem);
+  --text-display-sm--line-height: 1.1;
+  /* Sentence-case section headings. */
+  --text-heading-xl: clamp(2rem, 1.25rem + 2.6vw, 4rem);
+  --text-heading-xl--line-height: 1.08;
+  --text-heading-lg: clamp(1.75rem, 1.1rem + 2.1vw, 3.375rem);
+  --text-heading-lg--line-height: 1.12;
+  --text-heading-md: clamp(1.375rem, 1.05rem + 0.95vw, 2.125rem);
+  --text-heading-md--line-height: 1.16;
+  --text-heading-sm: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  --text-heading-sm--line-height: 1.25;
+  /* Reading text (Inter): 16–17 px body, 17–20 px ledes, 15 px secondary. */
+  --text-lede: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
+  --text-lede--line-height: 1.55;
+  --text-body: clamp(1rem, 0.96rem + 0.12vw, 1.0625rem);
   --text-body--line-height: 1.65;
-  --text-small: 0.875rem;
+  --text-small: 0.9375rem;
   --text-small--line-height: 1.6;
 
   /* Tracking */
-  --tracking-display: -0.018em;
-  --tracking-heading: -0.022em;
+  --tracking-display: -0.028em;
+  --tracking-heading: -0.018em;
   --tracking-tight: -0.01em;
-  --tracking-nav: 0.08em;
+  --tracking-nav: 0;
 
   /* Layout */
   --spacing-gutter: clamp(1.25rem, 0.8rem + 2.2vw, 4rem);
-  --spacing-section: clamp(5rem, 3rem + 7vw, 11rem);
+  /* Vertical section padding: 72 px on phones, ~120 px at 1440, 136 px from ~1750 px. */
+  --spacing-section: clamp(4.5rem, 2.5rem + 5.5vw, 8.5rem);
   --spacing-header: 4.75rem;
   --container-site: 1680px;
 

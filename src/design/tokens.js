@@ -30,9 +30,11 @@ export const colors = {
 export const materials = {
   // CCTV camera (runtime treatment of the supplied GLB, see src/three/cameraModel.js)
   cameraHousing: '#163a6b', // deep metallic blue sun hood and wall plate
-  cameraBody: '#b9c0ca', // brushed titanium body and arm
+  cameraEdge: '#8fb4e6', // narrow cool edge light that separates the hood from the navy page
+  cameraBody: '#aab3bf', // satin titanium body and arm
   cameraBezel: '#0a0f18', // dark optical bezel
-  cameraStatus: '#e5c77d', // restrained gold status light
+  cameraStatus: '#e5c77d', // restrained champagne status light
+  cameraStatusBody: '#3b2d12', // dark bronze cap around the status light
   // Orbs
   orbBase: '#0c1e3a',
   orbRim: '#5b86bf',

@@ -62,9 +62,35 @@ function searchIndexing() {
   };
 }
 
+/**
+ * Preloads the two site typefaces (src/styles/index.css: Manrope and Inter,
+ * one Latin file each, used by every route's first render). Without it the
+ * browser finds them only once React has rendered text, so on a slow phone
+ * they arrive mid-render and the swap relayout delays the hero image's paint.
+ * The hashed file names come from the bundle, so the links never go stale.
+ */
+function preloadFonts() {
+  const FONT = /assets\/(?:manrope|inter)-latin-wght-normal-[\w-]+\.woff2$/;
+  return {
+    name: 'innovigil:preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const files = Object.keys(ctx.bundle || {}).filter((file) => FONT.test(file));
+        return files.map((file) => ({
+          tag: 'link',
+          attrs: { rel: 'preload', href: `/${file}`, as: 'font', type: 'font/woff2', crossorigin: '' },
+          injectTo: 'head',
+        }));
+      },
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), searchIndexing()],
+  plugins: [react(), tailwindcss(), searchIndexing(), preloadFonts()],
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
   build: {

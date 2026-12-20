@@ -1,5 +1,6 @@
 import ImageReveal from '../motion/ImageReveal.jsx';
-import { getPhoto, photoWidths } from '../../content/photography.js';
+import { getPhoto, widthsFor } from '../../content/photography.js';
+import { coverFactor, parseRatio, scaleSizes } from './sizes.js';
 
 const ASPECTS = {
   '4/5': 'aspect-[4/5]',
@@ -13,7 +14,11 @@ const ASPECTS = {
  * Photograph from the manifest (src/content/photography.js, PHASE2_DIRECTION §6.2).
  *
  * - <picture> with AVIF and WebP sources for every manifest width up to the
- *   master width; `sizes` describes the rendered width for the browser.
+ *   master width; `sizes` describes the frame width, and is scaled here by the
+ *   cover crop of `aspect` (./sizes.js), so the browser picks a file for the
+ *   width the image is actually drawn at. A frame whose ratio changes at a
+ *   breakpoint (a className such as lg:aspect-[4/5]) passes `sizes` for the
+ *   drawn width at that breakpoint itself.
  * - The crop follows the entry's `focal` point (CSS object-position).
  * - Lazy unless `priority` (then eager with high fetch priority).
  * - `aspect`: '4/5' | '4/3' | '3/2' | '16/9' | '1/1' | 'natural' (the master's ratio).
@@ -36,10 +41,11 @@ export default function Photo({
   const photo = getPhoto(id);
   if (!photo) return null;
 
-  const fitting = photoWidths.filter((w) => w <= photo.width);
-  const widths = fitting.length ? fitting : [Math.min(...photoWidths)];
+  const widths = widthsFor(photo);
   const srcSet = (ext) => widths.map((w) => `${photo.base}-${w}.${ext} ${w}w`).join(', ');
   const fallback = widths.filter((w) => w <= 1024).pop() ?? widths[0];
+  const ratio = aspect === 'natural' ? null : parseRatio(aspect);
+  const drawnSizes = ratio ? scaleSizes(sizes, coverFactor(photo.width, photo.height, ratio[0], ratio[1])) : sizes;
 
   const ratioClass = ASPECTS[aspect] || '';
   const ratioStyle = ratioClass ? undefined : { aspectRatio: aspect === 'natural' ? `${photo.width} / ${photo.height}` : aspect };
@@ -47,8 +53,8 @@ export default function Photo({
 
   const picture = (
     <picture>
-      <source type="image/avif" srcSet={srcSet('avif')} sizes={sizes} />
-      <source type="image/webp" srcSet={srcSet('webp')} sizes={sizes} />
+      <source type="image/avif" srcSet={srcSet('avif')} sizes={drawnSizes} />
+      <source type="image/webp" srcSet={srcSet('webp')} sizes={drawnSizes} />
       <img
         src={`${photo.base}-${fallback}.webp`}
         width={photo.width}

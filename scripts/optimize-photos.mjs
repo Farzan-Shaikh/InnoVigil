@@ -66,10 +66,13 @@ async function run() {
       problems.push(`${id}: manifest says ${photo.width}x${photo.height}, master is ${meta.width}x${meta.height}`);
     }
 
-    // Widths the page will request (see src/components/ui/Photo.jsx). If the
-    // master is narrower than every width, the smallest name holds the master width.
+    // Widths the page will request (see src/components/ui/Photo.jsx): the contract
+    // widths up to the master width, plus the entry's `wideWidths` (full-bleed
+    // photographs). If the master is narrower than every width, the smallest name
+    // holds the master width.
     const fitting = photoWidths.filter((w) => w <= meta.width);
-    const targets = fitting.length ? fitting : [Math.min(...photoWidths)];
+    const contract = fitting.length ? fitting : [Math.min(...photoWidths)];
+    const targets = [...contract, ...(photo.wideWidths || []).filter((w) => w <= meta.width && w > contract[contract.length - 1])];
     for (const w of targets) {
       expected.add(`${id}-${w}.avif`);
       expected.add(`${id}-${w}.webp`);

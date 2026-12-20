@@ -6,11 +6,12 @@ import { company } from './company.js';
 import { solutions } from './solutions.js';
 import { services, lifecycle } from './services.js';
 import { industries } from './industries.js';
-import { leaders, portraitWidths } from './leadership.js';
+import { founderNamesText, leaderAnchorAliases, leaders, portraitWidths } from './leadership.js';
+import { FOUNDER_NAMES } from './founders.js';
 import { primaryNav, footerNav } from './navigation.js';
 import { seo, organizationJsonLd } from './seo.js';
 import { publication } from './publication.js';
-import { photos, photoWidths, solutionPhotos, industryPhotos, featurePhotos, getPhoto } from './photography.js';
+import { photos, photoWidths, solutionPhotos, industryPhotos, featurePhotos, getPhoto, widthsFor } from './photography.js';
 import { brandPortfolio, publishedBrands, RELATIONSHIP_LABELS } from './brands.js';
 import { projectExperience, publishedProjects, ATTRIBUTION_LABELS } from './projects.js';
 import * as pages from './pages.js';
@@ -255,14 +256,48 @@ describe('solutions, services and industries', () => {
 });
 
 describe('leadership', () => {
-  it('lists Heena first, then Rahul, with unconfirmed portrait mapping', () => {
-    expect(leaders.map((l) => l.id)).toEqual(['heena-asif-khan', 'rahul-suresh-jadhav']);
+  it('lists Hina first, then Rahul, with unconfirmed portrait mapping', () => {
+    expect(leaders.map((l) => l.id)).toEqual(['hina-khan', 'rahul-jadhav']);
     for (const leader of leaders) {
       expect(leader.mappingConfirmed).toBe(false);
       expect(leader.bio).toHaveLength(4);
       expect(leader.focus).toHaveLength(4);
       expect(leader.nameLines.join(' ')).toBe(leader.name);
     }
+  });
+
+  it('uses exactly the corrected display names, with roles kept separate', () => {
+    expect(FOUNDER_NAMES).toEqual({ hina: 'Hina Khan', rahul: 'Rahul Jadhav' });
+    expect(leaders.map((l) => l.name)).toEqual(['Hina Khan', 'Rahul Jadhav']);
+    expect(founderNamesText).toBe('Hina Khan and Rahul Jadhav');
+    for (const leader of leaders) {
+      // No middle names, titles or honorifics in the name field.
+      expect(leader.name, leader.id).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
+      expect(leader.name, leader.id).not.toMatch(/\b(?:Mr|Mrs|Ms|Miss|Dr|Shri|Smt)\b/);
+      expect(leader.nameLines, leader.id).toEqual([leader.name]);
+      expect(leader.portrait.alt, leader.id).toBe(`Portrait of ${leader.name}, Founder and Director of InnoVigil Technologies`);
+      expect(leader.role).toBe('Founder & Director');
+      expect(leader.department.length).toBeGreaterThan(0);
+    }
+    expect(company.background[1]).toContain('founded by Hina Khan and Rahul Jadhav.');
+    expect(seo.routes['/leadership'].description).toContain('Hina Khan and Rahul Jadhav');
+  });
+
+  it('never publishes the earlier spellings, outside the unrendered registration record', () => {
+    const old = /\b(?:heena|asif|suresh)\b/i;
+    // Excepted: the registration record and the old fragment ids kept as link aliases
+    // (neither is rendered; tests/e2e/founders.spec.js checks the pages themselves).
+    const hits = strings
+      .filter(({ path }) => !path.startsWith('content.company.registration.') && !/\.legacyIds\[\d+\]$/.test(path))
+      .filter(({ value }) => old.test(value))
+      .map(({ path }) => path);
+    expect(hits).toEqual([]);
+    // The registration record keeps the profile's spelling for verification only.
+    expect(company.registration.directors).toHaveLength(2);
+  });
+
+  it('keeps old founder anchors working through aliases', () => {
+    expect(leaderAnchorAliases).toEqual({ 'heena-asif-khan': 'hina-khan', 'rahul-suresh-jadhav': 'rahul-jadhav' });
   });
 
   it('has every generated portrait derivative on disk', () => {
@@ -309,7 +344,8 @@ describe('seo', () => {
     expect(ld.legalName).toBe(company.legalName);
     expect(ld.address['@type']).toBe('PostalAddress');
     expect(ld.address.postalCode).toBe('400069');
-    expect(ld.founder.map((f) => f.name)).toEqual(['Heena Asif Khan', 'Rahul Suresh Jadhav']);
+    expect(ld.founder.map((f) => f.name)).toEqual(['Hina Khan', 'Rahul Jadhav']);
+    expect(ld.founder.every((f) => f['@type'] === 'Person')).toBe(true);
     expect(ld).not.toHaveProperty('telephone');
     expect(ld).not.toHaveProperty('email');
     if (seo.siteUrl) expect(ld.url).toBe(seo.siteUrl);
@@ -417,13 +453,15 @@ describe('photography', () => {
     expect(new Set(sources).size).toBe(sources.length);
   });
 
-  it('has a master of 2200 to 2400 px and every derivative on disk', () => {
+  it('has a master of 2200 to 2400 px (3200 px for wide photographs) and every derivative on disk', () => {
     const problems = [];
     for (const [id, photo] of entries) {
       const longSide = Math.max(photo.width, photo.height);
-      if (longSide < 2200 || longSide > 2400) problems.push(`${id}: long side ${longSide}`);
+      const max = photo.wideWidths?.length ? Math.max(...photo.wideWidths) : 2400;
+      if (longSide < 2200 || longSide > max) problems.push(`${id}: long side ${longSide}`);
+      if (photo.wideWidths?.some((w) => w > photo.width)) problems.push(`${id}: a wide width exceeds the master`);
       if (!existsSync(repoFile(`assets/photography/${id}.jpg`))) problems.push(`${id}: master missing`);
-      for (const w of photoWidths.filter((width) => width <= photo.width)) {
+      for (const w of widthsFor(photo)) {
         for (const ext of ['avif', 'webp']) {
           const file = `public${photo.base}-${w}.${ext}`;
           if (!existsSync(repoFile(file))) problems.push(`${id}: ${file} missing`);

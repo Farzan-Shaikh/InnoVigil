@@ -15,7 +15,12 @@ vi.mock('../../content/photography.js', () => {
       illustrative: true,
     },
   };
-  return { photoWidths: [640, 1024, 1600, 2200], photos, getPhoto: (id) => (id && photos[id]) || null };
+  const photoWidths = [640, 1024, 1600, 2200];
+  const widthsFor = (photo) => {
+    const fitting = photoWidths.filter((w) => w <= photo.width);
+    return fitting.length ? fitting : [Math.min(...photoWidths)];
+  };
+  return { photoWidths, photos, getPhoto: (id) => (id && photos[id]) || null, widthsFor };
 });
 
 const { default: Photo } = await import('./Photo.jsx');
@@ -49,6 +54,14 @@ describe('<Photo>', () => {
     expect(eager).toContain('fetchPriority="high"');
     expect(eager).toContain('aspect-[4/5]');
     expect(eager).toContain('alt=""');
+  });
+
+  it('asks for the width the image is drawn at when a narrower frame crops it (object-fit: cover)', () => {
+    // A 3:2 master in a 4:5 frame is drawn 1.875 times the frame width.
+    expect(render({ id: 'sample-site', aspect: '4/5', sizes: '(min-width: 1024px) 30vw, 90vw' })).toContain(
+      'sizes="(min-width: 1024px) calc((30vw) * 1.875), calc((90vw) * 1.875)"',
+    );
+    expect(render({ id: 'sample-site', aspect: '3/2', sizes: '50vw' })).toContain('sizes="50vw"');
   });
 
   it('supports the natural ratio of the master', () => {

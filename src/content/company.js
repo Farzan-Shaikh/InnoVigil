@@ -4,12 +4,27 @@
 // Status of every business fact (published, hidden, withheld, not supplied):
 // docs/BUSINESS_INFORMATION.md.
 
+import { FOUNDER_NAMES } from './founders.js';
+
 // Primary: profile §12. Secondary: the client marketing image described in the
 // Phase-2 brief (the image file itself was not supplied). Both are proposed copy.
 const taglines = {
   primary: 'Innovation Meets Vigilance.',
   secondary: 'Secure Today. Smarter Tomorrow.',
 };
+
+// Who the company is and where, in one sentence: the Home page introduction, and the
+// opening of the company background.
+const summary =
+  'InnoVigil Technologies is an electronic security, surveillance and system integration company with its registered office in Mumbai.';
+
+// Profile §1, sentence by sentence (see `introduction` and `introductionLead` below).
+const introduction = [
+  'InnoVigil Technologies is a technology-driven electronic security, surveillance and system integration company.',
+  'It focuses on intelligent, reliable and scalable security solutions.',
+  'Its offering combines AI, IoT and integrated security systems to protect people, premises, assets and infrastructure.',
+  'The company works on every stage of a project, from consultation and design to installation, maintenance and technical support.',
+];
 
 export const company = {
   legalName: 'InnoVigil Technologies Private Limited',
@@ -21,20 +36,21 @@ export const company = {
   positioning: ['Intelligent Security.', 'Integrated Solutions.', 'Smarter Protection.'],
 
   // Profile §1. Scope wording ("across India") and the "proposed" qualifier removed.
-  introduction:
-    'InnoVigil Technologies is a technology-driven electronic security, surveillance and system integration company. ' +
-    'It focuses on intelligent, reliable and scalable security solutions. ' +
-    'Its offering combines AI, IoT and integrated security systems to protect people, premises, assets and infrastructure. ' +
-    'The company works on every stage of a project, from consultation and design to installation, maintenance and technical support.',
+  introduction: introduction.join(' '),
+  // The About page shows the first three sentences: the fourth (every stage of a project)
+  // is the subject of the approach statement, set out further down the same page.
+  introductionLead: introduction.slice(0, 3).join(' '),
 
   introductionShort:
     'InnoVigil designs, installs and supports integrated security systems, combining surveillance, AI and IoT to protect people, premises, assets and infrastructure.',
 
+  summary,
+
   // Founders' experience is their personal experience, not company history.
   background: [
-    'InnoVigil Technologies is an electronic security, surveillance and system integration company with its registered office in Mumbai. ' +
+    `${summary} ` +
       'It brings surveillance, access control, fire and life safety, intrusion detection, networking and AI-based analytics together as one coordinated system.',
-    'The company was founded by Heena Asif Khan and Rahul Suresh Jadhav. ' +
+    `The company was founded by ${FOUNDER_NAMES.hina} and ${FOUNDER_NAMES.rahul}. ` +
       'Between them, their personal experience covers the electronic security and surveillance industry since 2009, as well as construction, finance and banking.',
   ],
 
@@ -56,6 +72,9 @@ export const company = {
   },
 
   // Hidden until publication.flags.showRegistrationParticulars is enabled.
+  // `directors` is the registration record as written in the profile (§6), kept
+  // for verification against the Certificate of Incorporation. It is never
+  // rendered: pages name the directors with the display names in founders.js.
   registration: {
     cin: 'U80200MH2026PTC478350',
     incorporationDate: '2026-12-04',

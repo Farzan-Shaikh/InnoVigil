@@ -1,19 +1,18 @@
 // Site navigation. Footer groups reuse the primary labels so they stay in sync.
 
+// `icon` names an outline icon in src/components/ui/Icon.jsx (header and mobile menu).
+export const homeNav = { to: '/', label: 'Home', icon: 'home' };
+
 export const primaryNav = [
-  { to: '/about', label: 'About', index: '01' },
-  { to: '/solutions', label: 'Solutions', index: '02' },
-  { to: '/industries', label: 'Industries', index: '03' },
-  { to: '/leadership', label: 'Leadership', index: '04' },
-  { to: '/contact', label: 'Contact', index: '05' },
+  { to: '/about', label: 'About', index: '01', icon: 'about' },
+  { to: '/solutions', label: 'Solutions', index: '02', icon: 'solutions' },
+  { to: '/industries', label: 'Industries', index: '03', icon: 'industries' },
+  { to: '/leadership', label: 'Leadership', index: '04', icon: 'leadership' },
+  { to: '/contact', label: 'Contact', index: '05', icon: 'contact' },
 ];
 
-const link = (to) => {
-  const item = primaryNav.find((entry) => entry.to === to);
-  return { to: item.to, label: item.label };
-};
+/** Header navigation and the mobile menu: Home once, first, then the primary routes. */
+export const menuNav = [homeNav, ...primaryNav.map(({ to, label, icon }) => ({ to, label, icon }))];
 
-export const footerNav = [
-  { id: 'company', title: 'Company', links: [link('/about'), link('/leadership'), link('/contact')] },
-  { id: 'expertise', title: 'Expertise', links: [link('/solutions'), link('/industries')] },
-];
+/** Footer: one list of the primary routes, in menu order. */
+export const footerNav = [{ id: 'site', title: 'Explore', links: primaryNav.map(({ to, label }) => ({ to, label })) }];

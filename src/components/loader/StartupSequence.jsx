@@ -23,14 +23,27 @@ import { markIntroSeen, shouldPlayIntro } from './introSession.js';
  * A thin gold line at the foot tracks the real readiness steps.
  *
  * Plays once per browser session. Waits for real readiness (fonts, first page,
- * WebGL stage, camera model) with a hard cap, never an artificial delay beyond
- * the ~1.9 s choreography. Escape skips it; the page underneath is inert while it plays.
+ * the WebGL stage's first frames) with a hard cap, never an artificial delay
+ * beyond the ~1.9 s choreography. The camera model is not waited for: it is
+ * prepared in the background and the page shows its pre-rendered still until
+ * the live model is drawn (src/three/CCTVCamera.jsx). Escape skips the
+ * sequence; the page underneath is inert while it plays.
+ *
+ * Smoothness: the digits run in a requestAnimationFrame loop, so the stage's
+ * start-up work is kept off the main thread (shader programs linked in the
+ * background, the capability probe in a worker: src/three/warmup.js,
+ * src/lib/device.js) and the closing fade is a CSS transition, which the
+ * compositor runs even while the page underneath renders for the first time.
  */
 
 // Choreography minimum, and a hard cap on waiting for assets. If WebGL is not
-// ready by the cap the page is handed over anyway; the camera fades in later.
+// ready by the cap the page is handed over anyway; the stage fades in later.
 const MIN_MS = 1900;
 const MAX_MS = 3500;
+// Closing fade of the overlay (ms) and its ease (cubic out, GSAP's power2.out).
+const FADE_MS = 700;
+const FADE_REDUCED_MS = 300;
+const FADE_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
 const EMBLEM_EARLIEST = 480;
 const EMBLEM_LATEST = 880;
 // Digits cycle per character: gold and royal blues.
@@ -89,12 +102,7 @@ export default function StartupSequence() {
 
     // Real readiness, reported as discrete steps.
     const stageSettled = (s) => s.stage === 'ready' || s.stage === 'failed' || s.stage === 'unsupported';
-    const steps = [
-      document.fonts ? document.fonts.ready : Promise.resolve(),
-      firstPageReady(),
-      waitFor(stageSettled),
-      waitFor((s) => s.cameraModel !== 'idle' || s.stage === 'failed' || s.stage === 'unsupported'),
-    ];
+    const steps = [document.fonts ? document.fonts.ready : Promise.resolve(), firstPageReady(), waitFor(stageSettled)];
     let done = 0;
     steps.forEach((p) =>
       p.then(() => {
@@ -117,11 +125,13 @@ export default function StartupSequence() {
       if (emblemDecided) return;
       emblemDecided = true;
       setEmblemMode('svg');
+      // The 3D crest is no longer needed before the page appears (src/three/Emblem3D.jsx).
+      appStore.set({ introCrest: 'closed' });
     };
     if (reduced) {
       later(showEmblemFlat, 0);
     } else {
-      // The stage has drawn and the crest geometry is built (src/three/Emblem3D.jsx).
+      // The stage has drawn and the crest is built and compiled (src/three/Emblem3D.jsx).
       const crestLive = (s) => s.stage === 'ready' && s.crest === 'ready';
       later(() => {
         if (crestLive(appStore.get())) showEmblem3d();
@@ -159,15 +169,30 @@ export default function StartupSequence() {
       startScroll('intro');
       setAnnounce(`${company.displayName} loaded.`);
       appStore.set({ intro: 'done', introEmblem: false });
-      // The page is live from this moment: the fading overlay must not swallow clicks.
-      if (el) el.style.pointerEvents = 'none';
-      gsap.to(el, {
-        opacity: 0,
-        duration: reduced ? 0.3 : 0.7,
-        ease: 'power2.out',
-        onComplete: () => !cancelled && setMounted(false),
-      });
       if (import.meta.env.DEV) console.info(`[intro] handed over after ${Math.round(performance.now() - started)} ms`);
+      if (!el) {
+        setMounted(false);
+        return;
+      }
+      // The page is live from this moment: the fading overlay must not swallow clicks.
+      el.style.pointerEvents = 'none';
+      const ms = reduced ? FADE_REDUCED_MS : FADE_MS;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        el.removeEventListener('transitionend', onEnd);
+        clearTimeout(fallback);
+        if (!cancelled) setMounted(false);
+      };
+      const onEnd = (e) => {
+        if (e.target === el && e.propertyName === 'opacity') finish();
+      };
+      // transitionend does not fire in a background tab or if the transition is cancelled.
+      const fallback = setTimeout(finish, ms + 250);
+      el.addEventListener('transitionend', onEnd);
+      el.style.transition = `opacity ${ms}ms ${FADE_EASE}`;
+      el.style.opacity = '0';
     });
 
     return () => {
@@ -224,8 +249,9 @@ export default function StartupSequence() {
           stagger={46}
           scramble={430}
           digitClassName={TITLE_DIGITS}
-          className="type-display text-[clamp(2.6rem,9.5vw,8.5rem)] leading-[0.9]"
-          lineClassName="[&:nth-child(2)]:mt-[0.12em] [&:nth-child(2)]:text-[0.42em] [&:nth-child(2)]:tracking-[0.34em] [&:nth-child(2)]:text-slate-300"
+          // "InnoVigil" keeps its brand spelling; the small tracked subtitle is set in capitals, as in the logo.
+          className="type-display text-[clamp(2.6rem,9vw,7.5rem)] leading-[0.95]"
+          lineClassName="[&:nth-child(2)]:mt-[0.22em] [&:nth-child(2)]:font-sans [&:nth-child(2)]:text-[0.3em] [&:nth-child(2)]:font-semibold [&:nth-child(2)]:uppercase [&:nth-child(2)]:tracking-[0.4em] [&:nth-child(2)]:text-slate-300"
         />
         <div className="mt-8 min-h-[1.2em] md:mt-10">
           {taglineOn ? (
@@ -237,7 +263,7 @@ export default function StartupSequence() {
               stagger={22}
               scramble={240}
               digitClassName={TAGLINE_DIGITS}
-              className="type-nav text-[0.8125rem] tracking-[0.32em] text-slate-300"
+              className="font-sans text-[0.8125rem] font-medium uppercase tracking-[0.32em] text-slate-300"
             />
           ) : null}
         </div>

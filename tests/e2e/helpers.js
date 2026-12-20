@@ -102,6 +102,15 @@ export const APP_ORIGIN = new URL(process.env.QA_BASE_URL || 'http://localhost:4
 /** Selector for the startup overlay (role=status, fixed, z-100). */
 export const STARTUP_OVERLAY = 'div.fixed[role="status"]';
 
+/*
+ * Site typefaces (src/styles/index.css): Manrope for headlines and headings,
+ * Inter for everything else. Each is one variable Latin file, so loading one
+ * weight loads the whole face.
+ */
+export const DISPLAY_FONT = 'Manrope Variable';
+export const TEXT_FONT = 'Inter Variable';
+export const SITE_FONT_LOADS = [`400 16px "${TEXT_FONT}"`, `600 16px "${TEXT_FONT}"`, `680 16px "${DISPLAY_FONT}"`, `620 16px "${DISPLAY_FONT}"`];
+
 /** Waits until the app has handed over: no intro, an h1 in main, fonts loaded. */
 export async function waitForApp(page, { timeout = 15_000 } = {}) {
   await page.waitForFunction(
@@ -110,13 +119,12 @@ export async function waitForApp(page, { timeout = 15_000 } = {}) {
     { timeout },
   );
   // fonts.ready alone can resolve before a lazy route has requested its faces,
-  // so load the Archivo faces explicitly (measurements with the fallback font are wrong).
-  // (IBM Plex Mono is no longer part of the site.)
-  await page.evaluate(async () => {
+  // so load the site faces explicitly (measurements with the fallback font are wrong).
+  await page.evaluate(async (faces) => {
     if (!document.fonts) return;
-    await Promise.all([document.fonts.load('400 16px "Archivo Variable"'), document.fonts.load('520 16px "Archivo Variable"')]);
+    await Promise.all(faces.map((f) => document.fonts.load(f)));
     await document.fonts.ready;
-  });
+  }, SITE_FONT_LOADS);
   // Two frames so ResizeObserver / layout effects settle.
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }

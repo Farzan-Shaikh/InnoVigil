@@ -2,18 +2,29 @@ import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import { TransitionLink } from '../motion/PageTransition.jsx';
 import { startScroll, stopScroll } from '../motion/SmoothScroll.jsx';
-import { Arrow } from '../ui/ArrowLink.jsx';
-import { primaryNav } from '../../content/navigation.js';
+import NavIcon from '../ui/Icon.jsx';
+import { menuNav } from '../../content/navigation.js';
 import { company } from '../../content/company.js';
 import { appStore, useAppStore } from '../../lib/store.js';
 
-const ITEMS = [{ to: '/', label: 'Home' }, ...primaryNav.map(({ to, label }) => ({ to, label }))];
+// Home once, first, then the primary routes (the same list as the header).
+const ITEMS = menuNav;
 
-/** Full-screen mobile navigation (modal dialog). */
+/**
+ * Full-screen mobile navigation (modal dialog). A link to another page keeps
+ * the menu open while the route-transition panel wipes over it; the menu closes
+ * underneath once the panel covers the screen, so the page being left never
+ * flashes back into view.
+ */
 export default function MobileMenu() {
   const open = useAppStore((s) => s.menuOpen);
+  const transition = useAppStore((s) => s.transition);
   const { pathname } = useLocation();
   const ref = useRef(null);
+
+  useEffect(() => {
+    if (open && transition === 'hold') appStore.set({ menuOpen: false });
+  }, [open, transition]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -62,6 +73,10 @@ export default function MobileMenu() {
   }, [open]);
 
   const close = () => appStore.set({ menuOpen: false });
+  // Same page: close now (the link only scrolls). Another page: the transition closes it (see above).
+  const onLink = (to) => () => {
+    if (to === pathname) close();
+  };
 
   return (
     <div
@@ -85,19 +100,22 @@ export default function MobileMenu() {
                     <TransitionLink
                       to={item.to}
                       aria-current={active ? 'page' : undefined}
-                      onClick={close}
-                      className="group flex min-h-[3.75rem] items-center justify-between gap-4 py-3 short:min-h-12 short:py-2"
+                      onClick={onLink(item.to)}
+                      className="group flex min-h-[3.75rem] items-center gap-4 py-3 short:min-h-12 short:py-2"
                     >
-                      <span className="relative pb-1.5 type-heading text-[clamp(1.75rem,8.4vw,2.4rem)] leading-tight short:text-2xl">
+                      <NavIcon
+                        name={item.icon}
+                        className={`size-5 transition-colors duration-300 ${active ? 'text-gold-500' : 'text-slate-300 group-active:text-gold-500 group-focus-visible:text-gold-500'}`}
+                      />
+                      <span className="relative pb-1.5 type-heading text-[clamp(1.625rem,7.6vw,2.25rem)] leading-tight short:text-2xl">
                         {item.label}
                         <span
                           aria-hidden="true"
                           className={`absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gold-500 transition-transform duration-500 ease-[var(--ease-out-expo)] ${
-                            active ? 'scale-x-100' : 'scale-x-0'
+                            active ? 'scale-x-100' : 'scale-x-0 group-focus-visible:scale-x-100 group-active:scale-x-100'
                           }`}
                         />
                       </span>
-                      <Arrow className={`h-3 transition-[opacity,transform] duration-300 group-active:translate-x-1 ${active ? 'opacity-0' : 'opacity-60'}`} />
                     </TransitionLink>
                   </li>
                 );

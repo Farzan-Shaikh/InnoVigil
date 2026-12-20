@@ -40,6 +40,51 @@ export function hasWebGL() {
   return webglResult;
 }
 
+/**
+ * hasWebGL() without blocking the main thread: the probe runs in a worker on an
+ * OffscreenCanvas where the browser supports it, and falls back to the main-thread
+ * probe when it cannot (no OffscreenCanvas WebGL, a worker error or no answer
+ * within 3 s). Resolves to the same value hasWebGL() returns afterwards.
+ */
+export function probeWebGL() {
+  if (webglResult !== null) return Promise.resolve(webglResult);
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  const override = webglOverride();
+  if (override === 'off' || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return Promise.resolve(hasWebGL());
+  return new Promise((resolve) => {
+    let worker = null;
+    let settled = false;
+    let timer = 0;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      worker?.terminate();
+      resolve(value);
+    };
+    try {
+      worker = new Worker(new URL('./webglProbe.worker.js', import.meta.url), { type: 'module' });
+    } catch {
+      finish(hasWebGL());
+      return;
+    }
+    timer = window.setTimeout(() => finish(hasWebGL()), 3000);
+    worker.onerror = () => finish(hasWebGL());
+    worker.onmessage = (e) => {
+      const { ok, renderer } = e.data || {};
+      // Worker WebGL can be missing where the page has it (older Safari): ask the page.
+      if (!ok) {
+        finish(hasWebGL());
+        return;
+      }
+      rendererName = String(renderer || '');
+      webglResult = override === 'force' || !SOFTWARE_RENDERER.test(rendererName);
+      finish(webglResult);
+    };
+    worker.postMessage('probe');
+  });
+}
+
 /** True when the probed renderer is a software rasteriser (reachable only with ?webgl=force, i.e. tests). */
 export function isSoftwareRenderer() {
   return SOFTWARE_RENDERER.test(rendererName);

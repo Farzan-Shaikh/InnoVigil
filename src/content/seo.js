@@ -4,7 +4,7 @@
 // og:url, JSON-LD `url` and the sitemap depend on it.
 
 import { company } from './company.js';
-import { leaders } from './leadership.js';
+import { founderNamesText, leaders } from './leadership.js';
 
 export const seo = {
   siteName: 'InnoVigil Technologies',
@@ -38,8 +38,7 @@ export const seo = {
     },
     '/leadership': {
       title: 'Leadership',
-      description:
-        'Meet the founders and directors of InnoVigil Technologies, Heena Asif Khan and Rahul Suresh Jadhav, and the experience each of them brings to the company.',
+      description: `Meet the founders and directors of InnoVigil Technologies, ${founderNamesText}, and the experience each of them brings to the company.`,
     },
     '/contact': {
       title: 'Contact',

@@ -51,6 +51,145 @@ test.describe('desktop primary navigation', () => {
   });
 });
 
+test.describe('Home link and logo (desktop)', () => {
+  const nav = (page) => page.locator('header nav[aria-label="Primary"]');
+
+  test('exactly one Home link, first, with an outlined house icon hidden from assistive technology', async ({ page }) => {
+    await open(page, '/about');
+    const links = nav(page).getByRole('link');
+    await expect(links).toHaveCount(PRIMARY_NAV.length + 1);
+    expect(await links.evaluateAll((els) => els.map((a) => a.getAttribute('href')))).toEqual(['/', ...PRIMARY_NAV.map((n) => n.to)]);
+    const home = nav(page).getByRole('link', { name: 'Home', exact: true });
+    await expect(home).toHaveCount(1);
+    await expect(home).toHaveAccessibleName('Home');
+    const icon = home.locator('svg[data-icon="home"]');
+    await expect(icon).toHaveCount(1);
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    const facts = await home.evaluate((a) => {
+      const svg = a.querySelector('svg').getBoundingClientRect();
+      const r = a.getBoundingClientRect();
+      return {
+        icon: [Math.round(svg.width), Math.round(svg.height)],
+        stroke: a.querySelector('svg').getAttribute('stroke'),
+        fill: a.querySelector('svg').getAttribute('fill'),
+        target: [Math.round(r.width), Math.round(r.height)],
+        label: a.innerText.trim(),
+      };
+    });
+    expect(facts.label).toBe('Home');
+    expect(facts.icon[0]).toBeGreaterThanOrEqual(15);
+    expect(facts.icon[0]).toBeLessThanOrEqual(17);
+    expect(facts.stroke).toBe('currentColor');
+    expect(facts.fill).toBe('none');
+    expect(facts.target[1], 'target height').toBeGreaterThanOrEqual(44);
+    // Final round: every primary link carries one outline icon (src/components/ui/Icon.jsx).
+    await expect(nav(page).locator('svg')).toHaveCount(PRIMARY_NAV.length + 1);
+  });
+
+  test('aria-current marks only the active route, Home included', async ({ page }) => {
+    for (const path of ['/', '/about', '/contact', '/this-page-does-not-exist']) {
+      await open(page, path);
+      const current = await nav(page).locator('a[aria-current="page"]').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
+      expect(current, path).toEqual(path === '/this-page-does-not-exist' ? [] : [path]);
+    }
+    // The active Home link carries the same gold underline as the others.
+    await open(page, '/');
+    const line = await nav(page)
+      .getByRole('link', { name: 'Home', exact: true })
+      .evaluate((a) => {
+        const cs = getComputedStyle(a.querySelector('span[aria-hidden="true"]'));
+        return { color: cs.backgroundColor, scale: cs.scale };
+      });
+    expect(line.color).toBe('rgb(212, 164, 55)');
+    expect(line.scale === 'none' || line.scale.startsWith('1')).toBe(true);
+  });
+
+  test('Home and the logo both go home; Home on a scrolled home page returns to the top', async ({ page }) => {
+    await open(page, '/solutions');
+    const logo = page.locator('header a[aria-label="InnoVigil Technologies, home"]');
+    await expect(logo).toHaveAttribute('href', '/');
+    await logo.click();
+    await waitForTransition(page, '/');
+    expect(await h1Text(page)).toBe(h1For('/'));
+
+    await nav(page).getByRole('link', { name: 'About', exact: true }).click();
+    await waitForTransition(page, '/about');
+    await nav(page).getByRole('link', { name: 'Home', exact: true }).click();
+    await waitForTransition(page, '/');
+    expect(await h1Text(page)).toBe(h1For('/'));
+
+    // Scrolled down the home page, Home scrolls back up (no route change).
+    await page.mouse.move(700, 450);
+    for (let i = 0; i < 6; i += 1) await page.mouse.wheel(0, 600);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1500);
+    // The header hides while scrolling down; a link inside it can still be activated.
+    await nav(page).getByRole('link', { name: 'Home', exact: true }).evaluate((a) => a.click());
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 8_000 }).toBeLessThan(5);
+    await expect(page).toHaveURL(/localhost:\d+\/(\?.*)?$/);
+  });
+
+  test('keyboard: Tab reaches the logo, then Home, then the primary links in order; Enter follows Home', async ({ page }) => {
+    await open(page, '/leadership');
+    await page.keyboard.press('Tab'); // skip link
+    const order = [];
+    for (let i = 0; i < PRIMARY_NAV.length + 2; i += 1) {
+      await page.keyboard.press('Tab');
+      order.push(await page.evaluate(() => document.activeElement?.getAttribute('href')));
+    }
+    expect(order).toEqual(['/', '/', ...PRIMARY_NAV.map((n) => n.to)]);
+    // Focus is visible on the Home link (outline from :focus-visible).
+    await page.keyboard.press('Shift+Tab');
+    for (let i = 0; i < PRIMARY_NAV.length - 1; i += 1) await page.keyboard.press('Shift+Tab');
+    const focused = await page.evaluate(() => ({ href: document.activeElement?.getAttribute('href'), text: document.activeElement?.innerText.trim(), outline: getComputedStyle(document.activeElement).outlineStyle }));
+    expect(focused).toMatchObject({ href: '/', text: 'Home' });
+    expect(focused.outline).not.toBe('none');
+    await page.keyboard.press('Enter');
+    await waitForTransition(page, '/');
+    expect(await h1Text(page)).toBe(h1For('/'));
+  });
+
+  for (const width of [768, 820, 900, 1024]) {
+    test(`at ${width} px the header keeps the logo and every link on one row`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, '/');
+      const m = await page.evaluate(() => {
+        const header = document.querySelector('header');
+        const links = [...header.querySelectorAll('nav[aria-label="Primary"] a')].map((a) => a.getBoundingClientRect());
+        // The logo variant drawn at this width (the phone crest is display:none from 768 px).
+        const logoBox = [...header.querySelectorAll('a[aria-label="InnoVigil Technologies, home"] > *')]
+          .map((el) => el.getBoundingClientRect())
+          .find((r) => r.width > 0);
+        return {
+          tops: links.map((r) => Math.round(r.top)),
+          lastRight: Math.max(...links.map((r) => r.right)),
+          firstLeft: Math.min(...links.map((r) => r.left)),
+          vw: document.documentElement.clientWidth,
+          logoRight: logoBox?.right ?? 0,
+          logoH: logoBox?.height ?? 0,
+          menuButton: getComputedStyle(header.querySelector('[aria-controls="mobile-menu"]')).display,
+        };
+      });
+      expect(m.menuButton, 'desktop navigation, not the menu button').toBe('none');
+      expect(new Set(m.tops).size, `links on one row: ${m.tops.join(', ')}`).toBe(1);
+      expect(m.lastRight).toBeLessThanOrEqual(m.vw);
+      expect(m.firstLeft, 'links clear of the logo').toBeGreaterThan(m.logoRight + 12);
+      expect(m.logoH, 'logo keeps its height').toBeGreaterThanOrEqual(35);
+    });
+  }
+});
+
+test.describe('mobile menu: Home once', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('the menu lists Home once, first, and marks the current page', async ({ page }) => {
+    await open(page, '/');
+    await page.locator('button[aria-controls="mobile-menu"]').click();
+    const links = page.locator('#mobile-menu').getByRole('link');
+    expect(await links.evaluateAll((els) => els.map((a) => a.getAttribute('href')))).toEqual(['/', ...PRIMARY_NAV.map((n) => n.to)]);
+    await expect(page.locator('#mobile-menu').getByRole('link', { name: 'Home', exact: true })).toHaveCount(1);
+    await expect(page.locator('#mobile-menu a[aria-current="page"]')).toHaveAttribute('href', '/');
+  });
+});
+
 test.describe('keyboard', () => {
   test('first Tab focuses the skip link; activating it moves focus to #main', async ({ page }) => {
     await open(page, '/');
@@ -156,7 +295,12 @@ test.describe('deep links', () => {
 
   test('Industries "Relevant solutions" link navigates to /solutions#id and expands it', async ({ page }) => {
     await open(page, '/industries');
-    const link = page.locator('#banking-finance').getByRole('link', { name: 'Intrusion Detection' });
+    // Final round: the relevant solutions sit in the sector card's details panel.
+    const details = page.locator('#banking-finance-details-button');
+    await details.scrollIntoViewIfNeeded();
+    await details.click();
+    await expect(details).toHaveAttribute('aria-expanded', 'true');
+    const link = page.locator('#banking-finance').getByRole('link', { name: 'Intrusion detection' });
     await link.scrollIntoViewIfNeeded();
     await expect(link).toHaveAttribute('href', '/solutions#intrusion-detection');
     await link.click();

@@ -19,7 +19,7 @@ export const publication = {
     {
       id: 'portrait-mapping',
       area: 'Leadership',
-      item: 'Confirm which portrait shows which founder. Provisional: founder-portrait-02 is Heena Asif Khan and founder-portrait-01 is Rahul Suresh Jadhav, inferred only from the pronouns in the biographies.',
+      item: 'Confirm which portrait shows which founder. Provisional: founder-portrait-02 is Hina Khan and founder-portrait-01 is Rahul Jadhav, inferred only from the pronouns in the biographies.',
       source: 'references/founders.txt; references/founder-portrait-01.webp; references/founder-portrait-02.webp',
       status: 'pending',
     },
@@ -40,7 +40,7 @@ export const publication = {
     {
       id: 'founder-roles',
       area: 'Leadership',
-      item: 'Confirm names, titles (Founder & Director) and departmental responsibilities for each founder.',
+      item: 'Confirm names, titles (Founder & Director) and departmental responsibilities for each founder. The site shows the display names Hina Khan and Rahul Jadhav (client correction); the registration record keeps the spelling in the profile.',
       source: 'references/founders.txt',
       status: 'pending',
     },
@@ -208,7 +208,7 @@ export const publication = {
     {
       id: 'stock-photography',
       area: 'Assets',
-      item: 'Approve the 28 illustrative stock photographs (Unsplash License), their alt text and where they are used. None shows an InnoVigil project, and the footer says so on every page. The video door phone image shows an audio door-entry panel, the closest unbranded match found.',
+      item: 'Approve the 28 stock photographs (Unsplash License), their alt text and where they are used. None shows an InnoVigil project: no page presents them as InnoVigil work, and the alt text describes only what is in the frame (the earlier footer note was removed at the client’s request). The video door phone image shows an audio door-entry panel, the closest unbranded match found.',
       source: 'docs/PHOTO_CREDITS.md; src/content/photography.js',
       status: 'pending',
     },

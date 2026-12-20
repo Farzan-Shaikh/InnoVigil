@@ -22,7 +22,7 @@ test('the camera model failing to load keeps the WebGL stage and shows the still
   await page.waitForTimeout(4_000);
   await expect(page.locator('[data-stage="webgl"]')).toHaveCount(1); // the stage was not abandoned
   expect(await still.evaluate((img) => getComputedStyle(img).opacity)).toBe('1');
-  await expect(still).toHaveAttribute('alt', /CCTV camera/);
+  await expect(still).toHaveAttribute('alt', 'CCTV security camera');
   expect(errors, errors.join('\n')).toEqual([]);
 });
 

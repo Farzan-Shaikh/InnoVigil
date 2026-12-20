@@ -38,7 +38,8 @@ describe('wordmark text', () => {
   });
 
   it('is up to date with the fonts and the spec (run npm run brand after changes)', () => {
-    const committed = readFileSync(new URL('./generated/wordmark.js', import.meta.url), 'utf8');
+    // Git stores the file with LF; a Windows checkout with core.autocrlf=true has CRLF on disk.
+    const committed = readFileSync(new URL('./generated/wordmark.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     expect(committed).toBe(wordmarkModuleSource());
   });
 });

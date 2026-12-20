@@ -26,14 +26,25 @@ import { useLayoutEffect } from 'react';
  *             scrollYaw / scrollPitch set the turn at full progress (radians, |v| ≤ 0.35)
  *   mobile    overrides merged in below 768 px (any of the keys above)
  *   intro     emblem only: the startup sequence's anchor
+ *   route     camera only: the pathname of the page the slot belongs to; the camera
+ *             is drawn only while that page is the current route
  */
 
 const anchors = new Map();
+const listeners = new Set();
 let version = 0;
+// DEV only: the registry, for tools (scripts/render-camera-fallback.mjs reads the
+// options each camera slot registers, so a still always matches its slot).
+if (import.meta.env.DEV && typeof window !== 'undefined') window.__ivAnchors = anchors;
+
+const notify = () => {
+  for (const fn of listeners) fn();
+};
 
 export function registerAnchor(id, el, options = {}) {
   anchors.set(id, { id, el, options });
   version += 1;
+  notify();
 }
 
 export function unregisterAnchor(id, el) {
@@ -41,7 +52,17 @@ export function unregisterAnchor(id, el) {
   if (entry && entry.el === el) {
     anchors.delete(id);
     version += 1;
+    notify();
   }
+}
+
+/**
+ * Calls `fn` synchronously whenever an anchor registers or unregisters (inside
+ * React's commit when a page mounts or unmounts). Returns the unsubscribe.
+ */
+export function onAnchorsChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
 }
 
 const cache = new Map(); // group -> { version, list }

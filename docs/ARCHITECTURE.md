@@ -12,7 +12,7 @@ Ownership prevents two agents editing the same file in parallel. The orchestrato
 | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------- |
 | `src/styles/tokens.css`, `src/styles/index.css`, `src/design/tokens.js`                                                               | 1 Creative Director (orchestrator) | Colour, type, spacing and motion tokens             |
 | `src/brand/**`, `src/components/brand/**`, `public/brand/**`, `public/favicon.svg`, `docs/BRAND.md`                                   | 2 Brand Identity                   | Emblem geometry, SVG logo variants, favicon         |
-| `src/components/motion/**`, `src/lib/motion.js`, `src/lib/binary.js`                                                                  | 3 Motion (orchestrator)            | BinaryReveal, reveals, cursor, Lenis, transitions   |
+| `src/components/motion/**`, `src/lib/motion.js`, `src/lib/binary.js`                                                                  | 3 Motion (orchestrator)            | BinaryReveal, reveals, Lenis, transitions           |
 | `src/three/**`, `scripts/render-camera-fallback.mjs`, `docs/MODEL_NOTES.md`                                                           | 4 WebGL (orchestrator)             | Shared canvas, orbs, CCTV rig, 3D emblem            |
 | `src/App.jsx`, `src/main.jsx`, `src/pages/**`, `src/components/layout/**`, `src/components/ui/**`, `src/hooks/**`, `src/lib/store.js` | 5 Frontend (orchestrator)          | Routing, layout, pages, shared UI                   |
 | `src/content/**`, `scripts/optimize-images.mjs`, `public/images/leadership/**`, `docs/PUBLICATION_CHECKLIST.md`, `public/robots.txt`  | 6 Content & SEO                    | Structured content, SEO metadata, image derivatives |
@@ -86,7 +86,7 @@ Page display copy (headline line breaks, section titles) lives in `src/content/p
 - **Startup sequence** (`src/components/loader/StartupSequence.jsx`): once per session. Waits for fonts, the first routed page, the stage decision and the camera model, with a 1.9 s choreography minimum and a 3.5 s cap, then encodes the title back to binary and hands over. The 3D emblem is used when the stage is ready within 0.48–0.88 s, otherwise the flat emblem.
 - **Route transitions** (`src/components/motion/PageTransition.jsx`): a charcoal panel wipes up, the destination name decodes, the route changes underneath, and the panel wipes away once the new page reports ready (`signalPageReady`). Hero headlines wait for `usePageLive()` so they never animate under an overlay.
 - **Metadata** (`src/components/layout/Seo.jsx`): updates the single set of tags shipped in `index.html` per route.
-- **Motion and accessibility.** Lenis drives smooth wheel scrolling and feeds ScrollTrigger. Reduced motion disables Lenis, the custom cursor, binary scrambling, the camera sweep and orb motion, and shortens the startup sequence. The cursor only mounts for fine pointers.
+- **Motion and accessibility.** Lenis drives smooth wheel scrolling and feeds ScrollTrigger. Reduced motion disables Lenis, binary scrambling, the camera sweep and orb motion, and shortens the startup sequence. The custom cursor was removed in the final round: the site uses native cursors.
 
 ## Themed text tokens
 

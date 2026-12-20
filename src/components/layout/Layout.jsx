@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import RouteErrorBoundary from './RouteErrorBoundary.jsx';
 import SmoothScroll from '../motion/SmoothScroll.jsx';
-import Cursor from '../motion/Cursor.jsx';
 import { TransitionProvider } from '../motion/PageTransition.jsx';
 import StartupSequence from '../loader/StartupSequence.jsx';
 import StageHost from '../../three/StageHost.jsx';
@@ -35,7 +34,6 @@ export default function Layout() {
         </main>
         <Footer />
         <ScrollProgress />
-        <Cursor />
         <StartupSequence />
       </TransitionProvider>
     </SmoothScroll>

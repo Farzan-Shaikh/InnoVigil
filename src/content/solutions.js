@@ -2,7 +2,8 @@
 // Offerings split from the profile's "product offerings" column. Applications are
 // generic typical uses, not project references.
 // Titles are sentence case (Phase 2); ids and `index` are stable and used in URLs
-// and tests. Photographs: `solutionPhotos` in photography.js.
+// and tests. Photographs: `solutionPhotos` in photography.js. `icon`: an outline
+// icon name in src/components/ui/Icon.jsx.
 
 export const solutions = [
   {
@@ -14,6 +15,7 @@ export const solutions = [
     offerings: ['IP cameras', 'Dome cameras', 'Bullet cameras', 'PTZ cameras', 'NVRs', 'DVRs'],
     applications: ['Entrance and perimeter coverage', 'Car parks and loading areas', 'Retail floors and public spaces'],
     schematic: 'cctv',
+    icon: 'cctv',
   },
   {
     id: 'access-control',
@@ -24,6 +26,7 @@ export const solutions = [
     offerings: ['Biometrics', 'Facial recognition', 'RFID', 'Smart cards'],
     applications: ['Office and server room entry', 'Staff and visitor zoning', 'Time and attendance records'],
     schematic: 'access-control',
+    icon: 'fingerprint',
   },
   {
     id: 'fire-life-safety',
@@ -33,6 +36,7 @@ export const solutions = [
     offerings: ['Fire alarms', 'Smoke detectors', 'Detection systems'],
     applications: ['Offices and commercial floors', 'Plant rooms and storage areas', 'Residential buildings'],
     schematic: 'fire-life-safety',
+    icon: 'flame',
   },
   {
     id: 'intrusion-detection',
@@ -42,6 +46,7 @@ export const solutions = [
     offerings: ['Intrusion alarms', 'Motion sensors', 'Perimeter protection'],
     applications: ['After-hours premises protection', 'Perimeter fences and boundaries', 'Restricted rooms and stores'],
     schematic: 'intrusion-detection',
+    icon: 'siren',
   },
   {
     id: 'structured-cabling',
@@ -52,6 +57,7 @@ export const solutions = [
     offerings: ['Networking cables', 'Fibre optics', 'Network infrastructure'],
     applications: ['Camera and access control networks', 'Building backbone and riser links', 'Server and network racks'],
     schematic: 'structured-cabling',
+    icon: 'cable',
   },
   {
     id: 'video-door-phones',
@@ -62,6 +68,7 @@ export const solutions = [
     offerings: ['Smart door communication', 'Visitor management'],
     applications: ['Apartment and villa entrances', 'Office reception areas', 'Gated community entry points'],
     schematic: 'video-door-phones',
+    icon: 'bell-ring',
   },
   {
     id: 'ai-video-analytics',
@@ -72,6 +79,7 @@ export const solutions = [
     offerings: ['People counting', 'Intrusion detection', 'PPE compliance'],
     applications: ['Occupancy and footfall monitoring', 'Restricted zone alerts', 'Site safety compliance checks'],
     schematic: 'ai-video-analytics',
+    icon: 'scan-eye',
   },
   {
     id: 'iot',
@@ -82,6 +90,7 @@ export const solutions = [
     offerings: ['Smart sensors', 'Remote monitoring', 'Connected devices'],
     applications: ['Unattended sites and equipment', 'Environmental and condition alerts', 'Smart building monitoring'],
     schematic: 'iot',
+    icon: 'radio',
   },
   {
     id: 'command-control',
@@ -92,6 +101,7 @@ export const solutions = [
     offerings: ['Centralised surveillance', 'Integrated monitoring'],
     applications: ['Security control rooms', 'Multi-site monitoring', 'Incident coordination'],
     schematic: 'command-control',
+    icon: 'monitor',
   },
   {
     id: 'video-management',
@@ -101,5 +111,6 @@ export const solutions = [
     offerings: ['Video management software (VMS)', 'Enterprise surveillance platforms'],
     applications: ['Multi-camera recording and playback', 'Footage search and export', 'User access and permissions'],
     schematic: 'video-management',
+    icon: 'server',
   },
 ];

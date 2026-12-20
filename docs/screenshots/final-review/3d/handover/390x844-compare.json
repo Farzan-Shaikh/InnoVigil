@@ -1,0 +1,27 @@
+{
+  "viewport": "390x844",
+  "slot": {
+    "x": 21.375,
+    "y": 68,
+    "width": 347.25,
+    "height": 231.5
+  },
+  "stillBounds": {
+    "left": 79,
+    "top": 60,
+    "right": 326.5,
+    "bottom": 244.5,
+    "w": 247.5,
+    "h": 184.5
+  },
+  "liveBounds": {
+    "left": 72,
+    "top": 60,
+    "right": 326,
+    "bottom": 244,
+    "w": 254,
+    "h": 184
+  },
+  "meanAbs": 0.63,
+  "over40": 0.002
+}

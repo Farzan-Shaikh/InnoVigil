@@ -5,6 +5,8 @@ import { appStore } from '../lib/store.js';
 import { getAnchors } from './anchors.js';
 import { crestReliefParts, reliefExtent } from './crestGeometry.js';
 import { easeOutCubic, rectToWorld } from './frame.js';
+import { compileBeforeFirstDraw, stagePMREM } from './warmup.js';
+import { wakeStage } from './stageSignals.js';
 
 /*
  * Cinematic 3D crest: the recreated InnoVigil logo (src/brand/crest.js) as an
@@ -19,6 +21,11 @@ import { easeOutCubic, rectToWorld } from './frame.js';
  *
  * Motion is slow: a short entrance turn, then a gentle sway. Reduced motion
  * shows the crest at rest, turned slightly so the relief is visible.
+ *
+ * Start-up cost stays off the main thread: the geometry is built in idle
+ * callbacks, the reflection studio is filtered by the stage's prepared PMREM
+ * generator and the programs are linked in the background (./warmup.js). The
+ * crest reports crest: 'ready' (and may be drawn) only after that.
  */
 
 const MOTION = {
@@ -27,8 +34,8 @@ const MOTION = {
   entrance: { yaw: -0.85, seconds: 1.9 },
 };
 
-/** Reflection studio for the crest's metals, rendered once into a PMREM. */
-function createCrestEnvironment(gl) {
+/** Reflection studio for the crest's metals (filtered once into a PMREM). Caller disposes. */
+function createCrestStudio() {
   const scene = new THREE.Scene();
   // Deep navy surround: unlit reflections read as navy rather than black.
   scene.background = new THREE.Color('#0b1830');
@@ -52,12 +59,25 @@ function createCrestEnvironment(gl) {
   panel('#fff0dc', 2.4, [1.2, 11], [-8, 0.5, 2.5]); // warm strip, left edges
   panel('#d6e4f7', 1.5, [1.2, 11], [8, 0, 2]); // cool strip, right edges
   panel('#e5c77d', 1.8, [7, 0.7], [5.5, -2.5, -5]); // gold kick, low right behind
-  const pmrem = new THREE.PMREMGenerator(gl);
-  const target = pmrem.fromScene(scene, 0.03, 0.1, 100, { size: 256 });
-  pmrem.dispose();
-  plane.dispose();
-  created.forEach((m) => m.dispose());
-  return target;
+  return {
+    scene,
+    dispose: () => {
+      plane.dispose();
+      created.forEach((m) => m.dispose());
+    },
+  };
+}
+
+/** The crest studio as a PMREM, without waiting on shader links. Caller disposes the render target. */
+async function createCrestEnvironment(gl, camera) {
+  const pmrem = await stagePMREM(gl);
+  const studio = createCrestStudio();
+  try {
+    await compileBeforeFirstDraw(gl, studio.scene, camera, null, { offscreen: true });
+    return pmrem.fromScene(studio.scene, 0.03, 0.1, 100, { size: 256 });
+  } finally {
+    studio.dispose();
+  }
 }
 
 function createMaterials() {
@@ -98,31 +118,56 @@ function useCrestRelief() {
     const parts = [];
     let cancelled = false;
     let handle = 0;
+    let unsubscribe = null;
     // Each callback works for its idle time, but at least ~8 ms, so a busy main
     // thread (slow GPU, startup animation) still finishes the crest in a few frames.
+    // A single part can take 20–60 ms (bevelled extrusions on a laptop CPU).
     const idle = window.requestIdleCallback
       ? (cb) => window.requestIdleCallback(cb, { timeout: 60 })
       : (cb) => window.setTimeout(() => cb({ timeRemaining: () => 0 }), 16);
     const cancelIdle = window.cancelIdleCallback ? (h) => window.cancelIdleCallback(h) : (h) => window.clearTimeout(h);
+    // Once the startup sequence has shown the flat emblem instead, nothing needs the
+    // crest before the page appears: the remaining parts wait for the hand-over
+    // rather than compete with the animation.
+    const deferred = () => {
+      const s = appStore.get();
+      return s.intro === 'playing' && s.introCrest === 'closed';
+    };
+    const schedule = () => {
+      if (!deferred()) {
+        handle = idle(work);
+        return;
+      }
+      if (unsubscribe) return;
+      unsubscribe = appStore.subscribe(() => {
+        if (deferred() || cancelled) return;
+        unsubscribe();
+        unsubscribe = null;
+        schedule();
+      });
+    };
     const work = (deadline) => {
       if (cancelled) return;
+      if (deferred()) {
+        schedule();
+        return;
+      }
       const until = performance.now() + Math.max(8, deadline.timeRemaining() - 2);
       do {
         const next = steps.next();
         if (next.done) {
           setRelief({ parts, ...reliefExtent(parts) });
-          // The flat emblems (startup, EmblemSlot) give way only once the crest exists.
-          appStore.set({ crest: 'ready' });
           return;
         }
         parts.push(next.value);
       } while (performance.now() < until);
-      handle = idle(work);
+      schedule();
     };
-    handle = idle(work);
+    schedule();
     return () => {
       cancelled = true;
       cancelIdle(handle);
+      unsubscribe?.();
       appStore.set({ crest: 'idle' });
       parts.forEach((p) => p.geometry.dispose());
     };
@@ -133,10 +178,15 @@ function useCrestRelief() {
 export default function Emblem3D({ reduced }) {
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
+  const scene = useThree((s) => s.scene);
   const size = useThree((s) => s.size);
+  const invalidate = useThree((s) => s.invalidate);
   const relief = useCrestRelief();
   const mats = useMemo(() => createMaterials(), []);
   const metals = useMemo(() => Object.values(mats).filter((m) => m.isMeshPhysicalMaterial), [mats]);
+  const [lit, setLit] = useState(false); // the reflection studio is attached
+  // The crest stays hidden until its programs are linked (./warmup.js).
+  const compiled = useRef(false);
 
   useEffect(() => {
     // DEV only: live material tuning from the console or a capture script.
@@ -144,20 +194,50 @@ export default function Emblem3D({ reduced }) {
     return () => Object.values(mats).forEach((m) => m.dispose());
   }, [mats]);
 
-  // The crest's own reflection studio (see createCrestEnvironment).
+  // The crest's own reflection studio (see createCrestStudio), before the first compile:
+  // the reflection map is part of the program.
   useEffect(() => {
-    const target = createCrestEnvironment(gl);
-    for (const m of metals) {
-      m.envMap = target.texture;
-      m.needsUpdate = true;
-    }
+    let cancelled = false;
+    let target = null;
+    createCrestEnvironment(gl, camera).then((t) => {
+      if (cancelled) {
+        t.dispose();
+        return;
+      }
+      target = t;
+      for (const m of metals) {
+        m.envMap = t.texture;
+        m.needsUpdate = true;
+      }
+      setLit(true);
+    });
     return () => {
+      cancelled = true;
       for (const m of metals) m.envMap = null;
-      target.dispose();
+      target?.dispose();
     };
-  }, [gl, metals]);
+  }, [gl, camera, metals]);
 
   const root = useRef(null);
+
+  // Geometry built and studio attached: link the programs, then the startup may show the 3D crest.
+  useEffect(() => {
+    if (!relief || !lit) return undefined;
+    let cancelled = false;
+    compileBeforeFirstDraw(gl, root.current, camera, scene).then(() => {
+      if (cancelled) return;
+      compiled.current = true;
+      // The flat emblems (startup, EmblemSlot) give way only once the crest can be drawn.
+      appStore.set({ crest: 'ready' });
+      invalidate();
+    });
+    return () => {
+      cancelled = true;
+      compiled.current = false;
+      appStore.set({ crest: 'idle' });
+    };
+  }, [relief, lit, gl, camera, scene, invalidate]);
+
   const spin = useRef(null);
   const rim = useRef(null);
   const key = useRef(null);
@@ -171,10 +251,10 @@ export default function Emblem3D({ reduced }) {
     const L = live.current;
     const { intro, introEmblem } = appStore.get();
 
-    // Use the first emblem anchor that is on screen (once the crest is built).
+    // Use the first emblem anchor that is on screen (once the crest is built and compiled).
     let target = null;
     let rect = null;
-    if (relief) {
+    if (relief && compiled.current) {
       for (const a of getAnchors('emblem')) {
         // The startup anchor counts only while the sequence asks for the emblem;
         // page anchors only once the page is visible.
@@ -230,6 +310,8 @@ export default function Emblem3D({ reduced }) {
         rest.yaw + Math.sin(t * sway.yawSpeed) * sway.yaw + turn,
         0,
       );
+      // Every frame for the entrance turn and the fades; the sway alone runs at the ambient rate.
+      if (age < entrance.seconds || (target ? L.appear < 0.995 : true)) wakeStage(300);
     }
 
     // Lights scaled to the crest's size: a warm key from the upper left front

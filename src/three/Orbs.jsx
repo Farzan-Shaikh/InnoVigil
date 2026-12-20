@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { materials as palette } from '../design/tokens.js';
+import { createOrbGeometry } from './orbGeometry.js';
 import { createOrbMaterial } from './orbMaterial.js';
 import { getPreset, ORB_COUNT_DESKTOP, ORB_COUNT_MOBILE } from './orbPresets.js';
 import { planeAt } from './frame.js';
-import { signals } from './stageSignals.js';
+import { signals, wakeStage } from './stageSignals.js';
+import { compileBeforeFirstDraw, stagePMREM } from './warmup.js';
 
 const damp = THREE.MathUtils.damp;
 const baseAmp = (i) => 0.17 + (i % 3) * 0.03;
@@ -33,27 +34,33 @@ export default function Orbs({ isMobile, tier, reduced }) {
   // displacement field, so silhouettes stay smooth at moderate detail.
   const detail = tier === 'high' ? 28 : tier === 'mid' ? 18 : 12;
   const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const invalidate = useThree((s) => s.invalidate);
+  const group = useRef(null);
+  // The orbs stay hidden until their shader program is linked (./warmup.js).
+  const compiled = useRef(false);
 
-  const geometry = useMemo(() => {
-    // IcosahedronGeometry is non-indexed (each vertex repeated by ~6 faces).
-    // Welding shared vertices cuts the vertex-shader work (six noise samples
-    // per vertex) by roughly six times. UVs are dropped: the material has no map.
-    const ico = new THREE.IcosahedronGeometry(1, detail);
-    ico.deleteAttribute('uv');
-    const welded = mergeVertices(ico, 1e-5);
-    ico.dispose();
-    return welded;
-  }, [detail]);
+  // An indexed geodesic sphere (each vertex shared by ~6 triangles), so the
+  // vertex shader's six noise samples run once per vertex; built directly
+  // rather than welding IcosahedronGeometry (./orbGeometry.js).
+  const geometry = useMemo(() => createOrbGeometry(detail), [detail]);
   const orbs = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => {
+        // Dimmer than Phase 2: softer reflections and a fainter rim, so the orbs
+        // stay ambient depth at the edges and never compete with type or the camera.
         const material = createOrbMaterial({
           seed: i * 7.31 + 1.7,
           amp: baseAmp(i),
           freq: 0.38 + (i % 2) * 0.12,
-          roughness: 0.36 + (i % 3) * 0.05,
+          roughness: 0.42 + (i % 3) * 0.05,
           color: palette.orbBase,
           rim: palette.orbRim,
+          rimStrength: 0.14,
+          clearcoat: 0.4,
+          clearcoatRoughness: 0.26,
+          envMapIntensity: 0.9,
         });
         material.userData.uniforms.uPull.value.set(Math.sin(i * 2.1), Math.cos(i * 1.3), 0.4).normalize();
         return {
@@ -76,14 +83,40 @@ export default function Orbs({ isMobile, tier, reduced }) {
     [geometry, orbs],
   );
 
+  // Compile in the background once the PMREM filters are linked: the first compile of
+  // a physical material also converts the stage environment (StudioEnvironment) into
+  // a PMREM, which would otherwise link those filters on the main thread.
+  useEffect(() => {
+    let cancelled = false;
+    compiled.current = false;
+    signals.orbsReady = false;
+    stagePMREM(gl)
+      .then(() => (cancelled ? undefined : compileBeforeFirstDraw(gl, group.current, camera, scene)))
+      .then(() => {
+        if (cancelled) return;
+        compiled.current = true;
+        signals.orbsReady = true;
+        invalidate();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [gl, camera, scene, invalidate, orbs, geometry]);
+
   const meshes = useRef([]);
   const pointer = useRef({ x: 0, y: 0 });
   const swell = useRef(0);
+  const shownPreset = useRef('');
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 1 / 20);
     const t = state.clock.elapsedTime;
     const preset = getPreset(signals.orbPreset, isMobile);
+    // A new section layout: the orbs travel for ~3 s, drawn at full frame rate.
+    if (shownPreset.current !== signals.orbPreset) {
+      shownPreset.current = signals.orbPreset;
+      wakeStage(3000);
+    }
 
     // Pointer parallax (desktop mouse only), eased.
     const px = signals.pointer.active && !isMobile ? signals.pointer.x : 0;
@@ -97,11 +130,17 @@ export default function Orbs({ isMobile, tier, reduced }) {
 
     const motion = reduced ? 0 : 1;
     let drawn = 0;
+    // DEV only: window.__ivNoOrbs hides the orbs at once (camera measurements in capture scripts).
+    const hideAll = (import.meta.env.DEV && window.__ivNoOrbs === true) || !compiled.current;
 
     for (let i = 0; i < orbs.length; i += 1) {
       const orb = orbs[i];
       const mesh = meshes.current[i];
       if (!mesh) continue;
+      if (hideAll) {
+        mesh.visible = false;
+        continue;
+      }
       const slot = preset[i];
       if (slot) orb.last = slot;
       const target = slot || exitFrom(orb.last || PARKED);
@@ -149,7 +188,7 @@ export default function Orbs({ isMobile, tier, reduced }) {
   });
 
   return (
-    <group>
+    <group ref={group}>
       {orbs.map((orb, i) => (
         <mesh
           key={i}

@@ -4,6 +4,7 @@ import { gsap } from '../../lib/motion.js';
 import { appStore } from '../../lib/store.js';
 import { prefersReducedMotion } from '../../hooks/useReducedMotion.js';
 import { primaryNav } from '../../content/navigation.js';
+import { hashTarget } from '../../lib/hashTarget.js';
 import { scrollToElement, scrollToTop, scrollToY } from './SmoothScroll.jsx';
 import BinaryReveal from './BinaryReveal.jsx';
 
@@ -34,9 +35,9 @@ import BinaryReveal from './BinaryReveal.jsx';
 
 const TransitionContext = createContext({ go: () => {}, prefetch: () => {} });
 
-const COVER_S = 0.4;
+const COVER_S = 0.36;
 const HOLD_MIN_MS = 200; // the destination name decodes within this
-const REVEAL_S = 0.5;
+const REVEAL_S = 0.45;
 const POP_REVEAL_S = 0.32;
 const WATCHDOG_MS = 1200;
 const HIDDEN = 'inset(100% 0% 0% 0%)';
@@ -209,7 +210,7 @@ function createTransitionMachine() {
       );
       return;
     }
-    if (hash) scrollToElement(document.getElementById(hash), { immediate: true });
+    if (hash) scrollToElement(hashTarget(hash), { immediate: true });
     animate();
   }
 
@@ -248,6 +249,9 @@ function createTransitionMachine() {
     phase = 'hold';
     full = true;
     coveredAt = performance.now();
+    // The page is fully hidden from here until the reveal: route-specific
+    // graphics (the home camera) are taken down now, unseen.
+    appStore.set({ transition: 'hold' });
     navigateToTarget();
     armWatchdog();
     check();
@@ -360,7 +364,7 @@ export function TransitionProvider({ children }) {
       if (idle && path === here.pathname) {
         if (hash) {
           nav.current(to, { replace: true });
-          scrollToElement(document.getElementById(hash));
+          scrollToElement(hashTarget(hash));
         } else scrollToTop({ immediate: false });
         return;
       }
@@ -374,7 +378,7 @@ export function TransitionProvider({ children }) {
         nav.current(to);
         scrollToTop();
         requestAnimationFrame(() => {
-          if (hash) scrollToElement(document.getElementById(hash), { immediate: true });
+          if (hash) scrollToElement(hashTarget(hash), { immediate: true });
           focusMain();
         });
         return;
@@ -384,8 +388,9 @@ export function TransitionProvider({ children }) {
     [machine],
   );
 
-  // Keep the store's pathname in sync for the WebGL stage.
-  useEffect(() => {
+  // Keep the store's pathname in sync for the WebGL stage, in the same commit as
+  // the page swap (a passive effect could run after the new page has painted).
+  useLayoutEffect(() => {
     appStore.set({ pathname: location.pathname, menuOpen: false });
   }, [location.pathname]);
 

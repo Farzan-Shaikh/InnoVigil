@@ -4,15 +4,17 @@
 // frame without rounded corners, shadows, gradients or glass, is lazy unless it
 // is an interior-page hero on the first screen, and has a `sizes` value that
 // matches the width it is drawn at. Also: Solutions rows mount their photograph
-// on first open, and the Home solutions preview follows pointer and focus.
+// on first open, and Home shows six featured solutions with photographs.
 import { test, expect } from '@playwright/test';
 import { featurePhotos, industryPhotos, photos, solutionPhotos } from '../../src/content/photography.js';
 import { solutions } from '../../src/content/solutions.js';
+import { home } from '../../src/content/pages.js';
 import { attachJson, open, trackErrors } from './helpers.js';
 
 /** Photographs each route must render (in the DOM, at any breakpoint). */
 const EXPECTED = {
-  '/': Object.values(solutionPhotos),
+  // Final round: six featured solutions with photographs; the other four are text links.
+  '/': home.solutions.featured.map((id) => solutionPhotos[id]),
   '/about': [featurePhotos.aboutOverview, featurePhotos.aboutApproach],
   // Row photographs mount when their accordion row first opens; the first row is open on load.
   '/solutions': [featurePhotos.solutionsHero, solutionPhotos[solutions[0].id]],
@@ -25,7 +27,9 @@ const PRIORITY = {
   '/solutions': [featurePhotos.solutionsHero],
   '/industries': [featurePhotos.industriesHero],
 };
-const RATIOS = { '4:5': 4 / 5, '4:3': 4 / 3, '3:2': 3 / 2, '16:9': 16 / 9 };
+// 21:9: the full-bleed band below the Industries hero on desktop (shorter than a 16:9 screen-filler).
+const RATIOS = { '4:5': 4 / 5, '4:3': 4 / 3, '3:2': 3 / 2, '16:9': 16 / 9, '21:9': 21 / 9 };
+const WIDE_ONLY = { [featurePhotos.industriesHero]: ['16:9', '21:9'] };
 // A portrait crop cuts the camera out of this photograph.
 const LANDSCAPE_ONLY = { 'escalator-dome-camera': ['3:2', '16:9'] };
 const ratioName = (w, h) => Object.keys(RATIOS).find((k) => Math.abs(w / h - RATIOS[k]) / RATIOS[k] < 0.025) ?? `${(w / h).toFixed(3)}`;
@@ -69,7 +73,9 @@ function photoFacts() {
         // Layout sizes: the reveal's zoom transform does not affect them.
         w: el.offsetWidth,
         h: el.offsetHeight,
-        drawn: img.offsetWidth,
+        // Width the photograph is drawn at: object-fit: cover scales it past a narrower frame
+        // (src/components/ui/sizes.js), and `sizes` accounts for that.
+        drawn: Math.round(Math.max(img.offsetWidth, (img.offsetHeight * img.naturalWidth) / Math.max(1, img.naturalHeight))),
         // With srcset `w` descriptors this is the width `sizes` evaluated to.
         sizesWidth: img.naturalWidth,
         alt: img.getAttribute('alt'),
@@ -112,12 +118,16 @@ for (const vp of [
 
         const facts = await page.evaluate(photoFacts);
         await attachJson(testInfo, 'photos.json', { checked, facts });
-        if (expected.length) expect(facts.length, 'photographs drawn at this breakpoint').toBeGreaterThan(0);
+        // Final round: the Contact photograph is desktop-only (the form comes first on phones).
+        const desktopOnly = path === '/contact' && vp.use.isMobile;
+        if (expected.length && !desktopOnly) expect(facts.length, 'photographs drawn at this breakpoint').toBeGreaterThan(0);
         expect(checked, 'rendered images checked').toBeGreaterThanOrEqual(facts.length);
         for (const f of facts) {
           const ratio = ratioName(f.w, f.h);
           expect.soft(Object.keys(RATIOS), `${f.id}: frame ${f.w}x${f.h} uses an allowed aspect ratio`).toContain(ratio);
           if (LANDSCAPE_ONLY[f.id]) expect.soft(LANDSCAPE_ONLY[f.id], `${f.id}: landscape frame only`).toContain(ratio);
+          // 21:9 is reserved for the full-bleed band; everything else keeps the four editorial crops.
+          if (ratio === '21:9') expect.soft(WIDE_ONLY[f.id] ?? [], `${f.id}: only the full-bleed band uses 21:9`).toContain(ratio);
           expect.soft(f.alt?.trim() ?? '', `${f.id}: non-empty alt text`).not.toBe('');
           expect.soft(f.alt, `${f.id}: alt text from the manifest`).toBe(photos[f.id].alt);
           expect.soft(f.alt, `${f.id}: alt text describes the frame, not InnoVigil`).not.toMatch(/innovigil/i);
@@ -145,7 +155,12 @@ test.describe('solutions accordion photographs (desktop 1440x900)', () => {
       await frame.scrollIntoViewIfNeeded();
       const img = frame.locator('img');
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth), { timeout: 10_000, message: `${s.id} photograph loads` }).toBeGreaterThan(0);
-      const f = await frame.evaluate((el) => ({ w: el.offsetWidth, h: el.offsetHeight, drawn: el.querySelector('img').offsetWidth, sizesWidth: el.querySelector('img').naturalWidth }));
+      const f = await frame.evaluate((el) => {
+        const img = el.querySelector('img');
+        // Cover-drawn width (see photoFacts).
+        const drawn = Math.round(Math.max(img.offsetWidth, (img.offsetHeight * img.naturalWidth) / Math.max(1, img.naturalHeight)));
+        return { w: el.offsetWidth, h: el.offsetHeight, drawn, sizesWidth: img.naturalWidth };
+      });
       expect.soft(ratioName(f.w, f.h), `${s.id}: 3:2 frame (${f.w}x${f.h})`).toBe('3:2');
       expect.soft(f.drawn / f.sizesWidth, `${s.id}: drawn ${f.drawn}px, sizes ${f.sizesWidth}px`).toBeGreaterThan(0.9);
       expect.soft(f.drawn / f.sizesWidth, `${s.id}: drawn ${f.drawn}px, sizes ${f.sizesWidth}px`).toBeLessThan(1.1);
@@ -154,31 +169,18 @@ test.describe('solutions accordion photographs (desktop 1440x900)', () => {
   });
 });
 
-test.describe('home solutions preview (desktop 1440x900)', () => {
-  const ids = ['access-control', 'ai-video-analytics'];
-  for (const id of ids) {
-    test(`hovering ${id} fades in its photograph and names it`, async ({ page }) => {
-      await open(page, '/');
-      const preview = page.locator('main aside:has([data-solution])');
-      const row = page.locator(`main ol a[href="/solutions#${id}"]`);
-      await row.scrollIntoViewIfNeeded();
-      await row.hover();
-      const layer = preview.locator(`[data-solution="${id}"]`);
-      await expect.poll(() => layer.evaluate((el) => getComputedStyle(el).opacity), { timeout: 10_000 }).toBe('1');
-      await expect(layer.locator('img')).toHaveAttribute('alt', photos[solutionPhotos[id]].alt);
-      await expect(preview.locator('p').first()).toHaveText(solutions.find((s) => s.id === id).title);
-      // The previous photograph is hidden once the new one is fully in.
-      await expect.poll(() => preview.locator(`[data-solution="${solutions[0].id}"]`).evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
-    });
-  }
-
-  test('keyboard focus on a row shows its photograph too', async ({ page }) => {
+// Final round: the hover preview of all ten solutions was replaced by six featured cards.
+test.describe('home featured solutions (desktop 1440x900)', () => {
+  test('six cards with their photographs, the other four as links; every one opens its Solutions row', async ({ page }) => {
     await open(page, '/');
-    const row = page.locator('main ol a[href="/solutions#iot"]');
-    await row.scrollIntoViewIfNeeded();
-    await row.focus();
-    await expect
-      .poll(() => page.locator('main aside [data-solution="iot"]').evaluate((el) => getComputedStyle(el).opacity), { timeout: 10_000 })
-      .toBe('1');
+    const cards = page.locator('main [data-solution-card]');
+    expect(await cards.evaluateAll((els) => els.map((el) => el.dataset.solutionCard))).toEqual(home.solutions.featured);
+    for (const id of home.solutions.featured) {
+      const card = page.locator(`main [data-solution-card="${id}"]`);
+      await expect(card).toHaveAttribute('href', `/solutions#${id}`);
+      await expect(card.locator(`[data-photo="${solutionPhotos[id]}"] img`)).toHaveAttribute('alt', photos[solutionPhotos[id]].alt);
+    }
+    const hrefs = await page.locator('main section[aria-labelledby="solutions-title"] a[href^="/solutions#"]').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
+    expect([...new Set(hrefs)].sort()).toEqual(solutions.map((s) => `/solutions#${s.id}`).sort());
   });
 });

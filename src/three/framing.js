@@ -19,11 +19,28 @@ import * as THREE from 'three';
 const euler = new THREE.Euler();
 const matrix = new THREE.Matrix4();
 
-/** Rest pose plus the extremes of a yaw × pitch sweep (3 × 3 grid). */
-export function sweepPoses({ yaw = 0, pitch = 0, roll = 0 }, { yaw: dy = 0, pitch: dp = 0 } = {}) {
+/** Offsets to sample for one axis of an envelope: `d` (symmetric ±d) or `[lo, hi]`. */
+function axisSamples(d) {
+  if (Array.isArray(d)) {
+    const [lo, hi] = d;
+    return [...new Set([lo, 0, hi].filter((v) => Number.isFinite(v)))];
+  }
+  return d ? [-d, 0, d] : [0];
+}
+
+/**
+ * Rest pose plus the extremes of a yaw × pitch envelope (3 × 3 grid), plus
+ * `extra` poses given as offsets from the rest pose (e.g. the entrance pose).
+ * Each envelope axis is a half range `d` (±d) or an asymmetric `[lo, hi]`.
+ */
+export function sweepPoses({ yaw = 0, pitch = 0, roll = 0 }, { yaw: dy = 0, pitch: dp = 0 } = {}, extra = []) {
   const poses = [];
-  for (const a of dy ? [-dy, 0, dy] : [0]) {
-    for (const b of dp ? [-dp, 0, dp] : [0]) poses.push({ yaw: yaw + a, pitch: pitch + b, roll });
+  for (const a of axisSamples(dy)) {
+    for (const b of axisSamples(dp)) poses.push({ yaw: yaw + a, pitch: pitch + b, roll });
+  }
+  for (const e of extra) {
+    if (!e || (!e.yaw && !e.pitch && !e.roll)) continue;
+    poses.push({ yaw: yaw + (e.yaw ?? 0), pitch: pitch + (e.pitch ?? 0), roll: roll + (e.roll ?? 0) });
   }
   return poses;
 }
@@ -108,24 +125,52 @@ export function fitBounds(rotated, slot, { distance, fill = 1, bob = 0 }) {
   return { s, ox: qx - slot.x, oy: qy };
 }
 
+/**
+ * Projected bounds (world units on the z = 0 plane, y up) of the model placed
+ * at pivot (x, y) with scale s, over every pose in `poses`. Tests and the
+ * development hooks use it to check that no interaction angle leaves the slot.
+ */
+export function envelopeBounds(points, poses, { x, y, s, distance }) {
+  const rotated = rotatePoints(points, poses);
+  const D = Number.isFinite(distance) && distance > 0 ? distance : 1e6;
+  let left = Infinity;
+  let right = -Infinity;
+  let bottom = Infinity;
+  let top = -Infinity;
+  for (let i = 0; i < rotated.length; i += 3) {
+    const k = D / Math.max(1e-3, D - s * rotated[i + 2]);
+    const px = (x + s * rotated[i]) * k;
+    const py = (y + s * rotated[i + 1]) * k;
+    if (px < left) left = px;
+    if (px > right) right = px;
+    if (py < bottom) bottom = py;
+    if (py > top) top = py;
+  }
+  return { left, right, bottom, top };
+}
+
 const r = (v, p) => Math.round((v ?? 0) * p);
 
 /**
  * Cached fitter for one model. Rotated point sets are cached per pose, fits per
  * pose and slot size, so per-frame calls during scrolling are map lookups.
+ * `options.extra`: additional poses (offsets from `pose`) the fit must contain.
  */
 export function createFitter(points) {
   const rotations = new Map();
   const fits = new Map();
   return function fit(pose, sweep, slot, options) {
-    const pk = `${r(pose.yaw, 1e3)}|${r(pose.pitch, 1e3)}|${r(pose.roll, 1e3)}|${r(sweep.yaw, 1e3)}|${r(sweep.pitch, 1e3)}`;
+    const extra = options.extra || [];
+    const ek = extra.map((e) => `${r(e?.yaw, 1e3)},${r(e?.pitch, 1e3)},${r(e?.roll, 1e3)}`).join(';');
+    const sk = (d) => (Array.isArray(d) ? d.map((v) => r(v, 1e3)).join(':') : r(d, 1e3));
+    const pk = `${r(pose.yaw, 1e3)}|${r(pose.pitch, 1e3)}|${r(pose.roll, 1e3)}|${sk(sweep.yaw)}|${sk(sweep.pitch)}|${ek}`;
     const fk = `${pk}|${r(slot.x, 100)}|${r(slot.w, 100)}|${r(slot.h, 100)}|${r(options.fill, 1e3)}|${r(options.bob, 1e3)}|${r(options.distance, 10)}`;
     let hit = fits.get(fk);
     if (hit) return hit;
     let rotated = rotations.get(pk);
     if (!rotated) {
       if (rotations.size > 24) rotations.clear();
-      rotated = rotatePoints(points, sweepPoses(pose, sweep));
+      rotated = rotatePoints(points, sweepPoses(pose, sweep, extra));
       rotations.set(pk, rotated);
     }
     if (fits.size > 96) fits.clear();

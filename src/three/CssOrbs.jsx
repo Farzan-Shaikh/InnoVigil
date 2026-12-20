@@ -14,10 +14,11 @@ import { getPreset } from './orbPresets.js';
 // Shading of a metal sphere lit from the upper left: a small specular, a thin
 // warm glint at the lower right, and a navy body that darkens away from the
 // light and picks up a cool reflected rim on the far (lower right) edge only.
+// Kept as dim as the WebGL orbs (src/three/Orbs.jsx): a soft specular, no glow.
 const ORB_BACKGROUND = [
-  'radial-gradient(circle at 33% 26%, rgb(196 214 240 / 0.26) 0%, rgb(150 182 224 / 0.1) 7%, rgb(150 182 224 / 0) 17%)',
-  'radial-gradient(ellipse 30% 6% at 64% 89%, rgb(229 199 125 / 0.14) 0%, rgb(229 199 125 / 0) 100%)',
-  'radial-gradient(circle at 34% 28%, #24497b 0%, #15365f 14%, #0c2240 36%, #081a32 58%, #0a1f3c 72%, #123058 81%, #0c2343 86%)',
+  'radial-gradient(circle at 33% 26%, rgb(196 214 240 / 0.17) 0%, rgb(150 182 224 / 0.06) 7%, rgb(150 182 224 / 0) 17%)',
+  'radial-gradient(ellipse 30% 6% at 64% 89%, rgb(229 199 125 / 0.09) 0%, rgb(229 199 125 / 0) 100%)',
+  'radial-gradient(circle at 34% 28%, #1f4170 0%, #132f55 14%, #0b203c 36%, #081a32 58%, #0a1e3a 72%, #102b50 81%, #0b213f 86%)',
 ].join(', ');
 
 const DRIFT = [
@@ -28,7 +29,8 @@ const DRIFT = [
 
 /**
  * @param {{ preset?: string, drift?: boolean, limit?: number, className?: string }} props
- *   drift: a slow float (skipped with reduced motion); limit: how many orbs (largest first)
+ *   drift: a slow float (skipped with reduced motion); limit: at most this many
+ *   orbs, in preset order (the presets list at most three, see orbPresets.js)
  */
 export default function CssOrbs({ preset = 'hero', drift = false, limit = 3, className = '' }) {
   const isMobile = useMediaQuery('(max-width: 767px)');

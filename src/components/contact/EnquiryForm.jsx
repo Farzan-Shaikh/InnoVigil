@@ -25,8 +25,11 @@ function Field({ id, label, optional, error, children }) {
 }
 
 // Boxed native controls, at least 48 px tall. Focus: a 2 px themed ring at the box edge.
+// color-scheme: light on the control itself, so browser-drawn parts (the Sector
+// option list, autofill, scrollbars) are light whatever the surrounding theme
+// (the Phase-1 dark option list); index.css sets the option colours.
 const control =
-  'mt-2 block min-h-12 w-full rounded-none border border-line-ink-strong bg-white px-4 py-3 text-base text-ink ' +
+  'mt-2 block min-h-12 w-full rounded-none border border-line-ink-strong bg-white px-4 py-3 text-base text-ink [color-scheme:light] ' +
   'transition-colors hover:border-ink/45 focus-visible:border-blue-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus ' +
   'disabled:cursor-not-allowed disabled:bg-paper-200 disabled:text-slate-600 aria-[invalid=true]:border-danger';
 

@@ -6,9 +6,11 @@
 // with permission, get `illustrative: false` and `source: 'Client'`.
 // Licence and attribution details: docs/PHOTO_CREDITS.md.
 //
-// Masters: assets/photography/<id>.jpg (sRGB, long side 2400 px).
+// Masters: assets/photography/<id>.jpg (sRGB, long side 2400 px; full-bleed
+// photographs up to 3200 px with `wideWidths`).
 // Files: `${base}-${w}.avif` and `${base}-${w}.webp` for each w in photoWidths
-// that does not exceed the master width (`npm run photos`, scripts/optimize-photos.mjs).
+// (plus the entry's `wideWidths`) that does not exceed the master width
+// (`npm run photos`, scripts/optimize-photos.mjs).
 //
 // Shape of an entry:
 // {
@@ -302,8 +304,10 @@ export const photos = {
   },
   'high-rise-towers': {
     base: '/images/photos/high-rise-towers',
-    width: 2400,
-    height: 1600,
+    width: 3200,
+    height: 2133,
+    // Full-bleed band: up to ~2900 device px wide on a 2× laptop screen.
+    wideWidths: [2880, 3200],
     alt: 'Low-angle view of high-rise towers against an overcast sky',
     focal: '70% 40%',
     credit: { name: 'Declan Sun', url: 'https://unsplash.com/@declansun' },
@@ -366,4 +370,12 @@ export const featurePhotos = {
 /** The manifest entry for an id, or null. */
 export function getPhoto(id) {
   return (id && photos[id]) || null;
+}
+
+/** Derivative widths of a photograph: the contract widths up to the master width, then its wide widths. */
+export function widthsFor(photo) {
+  const fitting = photoWidths.filter((w) => w <= photo.width);
+  const base = fitting.length ? fitting : [Math.min(...photoWidths)];
+  const wide = (photo.wideWidths || []).filter((w) => w <= photo.width && w > base[base.length - 1]);
+  return [...base, ...wide];
 }

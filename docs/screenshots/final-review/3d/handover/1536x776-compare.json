@@ -1,0 +1,27 @@
+{
+  "viewport": "1536x776",
+  "slot": {
+    "x": 772.5,
+    "y": 192.03125,
+    "width": 701.921875,
+    "height": 467.9375
+  },
+  "stillBounds": {
+    "left": 132,
+    "top": 84,
+    "right": 627,
+    "bottom": 480,
+    "w": 495,
+    "h": 396
+  },
+  "liveBounds": {
+    "left": 122,
+    "top": 84,
+    "right": 627,
+    "bottom": 480,
+    "w": 505,
+    "h": 396
+  },
+  "meanAbs": 0.67,
+  "over40": 0.0018
+}

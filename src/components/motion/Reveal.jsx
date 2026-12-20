@@ -15,7 +15,8 @@ export default function Reveal({
   as: Tag = 'div',
   delay = 0,
   y = 28,
-  duration = 0.9,
+  // One timing for every block reveal on the site (MaskLines headings run a little longer).
+  duration = 0.7,
   // fade={false} keeps the content painted (transform only). Use it for
   // above-the-fold text so it can count as the Largest Contentful Paint.
   fade = true,

@@ -3,7 +3,9 @@ import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { canObserve, observeInView } from '../../hooks/useInView.js';
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-const DURATION = 1.4;
+// 1.0 s (was 1.4 s): close to the 0.7–0.9 s of the text reveals beside the images.
+const DURATION = 1.0;
+const START_SCALE = 1.08;
 
 const S_WRAP = { overflow: 'hidden' };
 // The clip lives on a full-size inner layer: IntersectionObserver treats a target
@@ -30,7 +32,7 @@ export default function ImageReveal({ as: Tag = 'div', children, className, dela
     clip.style.transition = 'none';
     media.style.transition = 'none';
     clip.style.clipPath = 'inset(100% 0 0 0)';
-    media.style.transform = 'scale(1.14)';
+    media.style.transform = `scale(${START_SCALE})`;
 
     let done = 0;
     const show = () => {

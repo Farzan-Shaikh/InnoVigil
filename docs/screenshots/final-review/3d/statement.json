@@ -1,0 +1,73 @@
+[
+  {
+    "name": "statement-1440x900",
+    "vp": "1440x900",
+    "dsf": 1,
+    "layout": {
+      "slot": {
+        "left": 725,
+        "top": -551,
+        "right": 1381,
+        "bottom": -113,
+        "w": 656,
+        "h": 437
+      },
+      "h1": {
+        "left": 44,
+        "top": -551,
+        "right": 661,
+        "bottom": -318,
+        "w": 616,
+        "h": 233
+      },
+      "lede": {
+        "left": 44,
+        "top": -290,
+        "right": 620,
+        "bottom": -197,
+        "w": 576,
+        "h": 93
+      },
+      "cta": {
+        "left": 44,
+        "top": -161,
+        "right": 225,
+        "bottom": -113,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 257,
+        "top": -159,
+        "right": 382,
+        "bottom": -115,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": -76,
+        "right": 1425,
+        "bottom": 0,
+        "w": 1425,
+        "h": 76
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "high",
+        "dpr": "1",
+        "dprTarget": "1",
+        "dprFloor": "1",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-900.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\statement-1440x900.png"
+  }
+]

@@ -62,20 +62,24 @@ test('mobile menu text has no unverified claims either', async ({ browser }) => 
   await context.close();
 });
 
-test('footer states the 3D camera model and photographs are illustrative, on every route', async ({ page }) => {
+// Final round (client brief): the "illustrative" disclaimer and similar explanatory copy are
+// removed from the site; licensing records stay in docs/PHOTO_CREDITS.md.
+test('no illustrative disclaimer or similar explanatory copy on any route', async ({ page }) => {
   for (const route of ROUTES) {
     await open(page, route.path);
-    await expect(page.locator('footer'), route.path).toContainText(
-      '3D camera model and photographs are illustrative and do not show InnoVigil projects.',
-    );
+    const text = await allText(page);
+    for (const re of [/\billustrative\b/i, /do not show InnoVigil projects/i]) {
+      const m = text.match(re);
+      expect(m, `${route.path}: "${m ? text.slice(Math.max(0, m.index - 40), m.index + 60).replace(/\s+/g, ' ') : ''}"`).toBeNull();
+    }
   }
 });
 
-test('home hero has no caption; the camera still is described as illustrative', async ({ page }) => {
+test('home hero has no caption; the camera still is described plainly', async ({ page }) => {
   await open(page, '/');
   const hero = page.locator('main section[aria-labelledby="hero-title"]');
   await expect(hero.locator('figcaption')).toHaveCount(0);
-  await expect(hero.locator('figure img')).toHaveAttribute('alt', /Illustrative 3D model/i);
+  await expect(hero.locator('figure img')).toHaveAttribute('alt', 'CCTV security camera');
 });
 
 test('credibility sections stay unpublished: no brand or project section renders', async ({ page }) => {

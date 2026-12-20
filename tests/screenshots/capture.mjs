@@ -1,12 +1,14 @@
-﻿// Captures the screenshot set in docs/screenshots/ from the preview build.
+﻿// Captures the screenshot set from the preview build.
 // Prerequisite: `npm run build` and `npx vite preview --port 4173 --strictPort` running.
-// Usage: node tests/screenshots/capture.mjs [--only=static|webgl|startup|defects]
+// Usage: node tests/screenshots/capture.mjs [--only=static|webgl|startup|defects] [--out=dir]
+// Output defaults to docs/screenshots/final-review/capture/ so earlier evidence
+// (the Phase 1 set in docs/screenshots/ and docs/screenshots/phase-2/) is never overwritten.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
 const BASE = process.env.QA_BASE_URL || 'http://localhost:4173';
-const OUT = 'docs/screenshots';
+const OUT = process.argv.find((a) => a.startsWith('--out='))?.slice(6) || process.env.SCREENSHOT_OUT || 'docs/screenshots/final-review/capture';
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7);
 const DEFAULT_ARGS = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const SWIFTSHADER_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
@@ -29,8 +31,9 @@ const url = (path, query) => `${BASE}${path}${path.includes('?') ? '&' : '?'}${q
 
 async function settle(page) {
   await page.waitForSelector('main h1', { timeout: 30_000 });
+  // The site faces (src/styles/index.css): Manrope for headings, Inter for text.
   await page.evaluate(async () => {
-    await Promise.all([document.fonts.load('520 16px "Archivo Variable"'), document.fonts.load('400 16px "IBM Plex Mono"')]);
+    await Promise.all([document.fonts.load('680 16px "Manrope Variable"'), document.fonts.load('400 16px "Inter Variable"')]);
     await document.fonts.ready;
   });
 }
@@ -118,8 +121,8 @@ async function defectSet() {
   const browser = await chromium.launch({ args: DEFAULT_ARGS });
   const cases = [
     ['retest/def-02-solutions-320-overflow.png', '/solutions', { viewport: { width: 320, height: 800 }, isMobile: true, hasTouch: true }, '#solution-button-cctv', 'DEF-02'],
-    ['retest/def-03-industries-h2-1024.png', '/industries', { viewport: { width: 1024, height: 768 } }, '#infrastructure h2', 'DEF-03'],
-    ['retest/def-04-home-leadership-title-1440.png', '/', DESKTOP, '#leadership-title', 'DEF-04'],
+    // Final round: sector names are h4 cards inside three groups.
+    ['retest/def-03-industries-h2-1024.png', '/industries', { viewport: { width: 1024, height: 768 } }, '#infrastructure-title', 'DEF-03'],
     ['retest/def-05-about-h1-1920.png', '/about', { viewport: { width: 1920, height: 1080 } }, '#page-title', 'DEF-05'],
     ['retest/def-05-about-company-h2-1024.png', '/about', { viewport: { width: 1024, height: 768 } }, '#about-company', 'DEF-05'],
     ['retest/def-06-home-landscape-667x375.png', '/', { viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true }, null, 'DEF-06'],

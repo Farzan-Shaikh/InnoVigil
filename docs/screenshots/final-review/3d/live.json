@@ -1,0 +1,712 @@
+[
+  {
+    "name": "live-1366x768",
+    "vp": "1366x768",
+    "dsf": 1,
+    "layout": {
+      "slot": {
+        "left": 688,
+        "top": 215,
+        "right": 1308,
+        "bottom": 629,
+        "w": 621,
+        "h": 414
+      },
+      "h1": {
+        "left": 43,
+        "top": 209,
+        "right": 624,
+        "bottom": 431,
+        "w": 581,
+        "h": 221
+      },
+      "lede": {
+        "left": 43,
+        "top": 459,
+        "right": 619,
+        "bottom": 551,
+        "w": 576,
+        "h": 92
+      },
+      "cta": {
+        "left": 43,
+        "top": 587,
+        "right": 223,
+        "bottom": 635,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 255,
+        "top": 589,
+        "right": 380,
+        "bottom": 633,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 1351,
+        "bottom": 76,
+        "w": 1351,
+        "h": 76
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "high",
+        "dpr": "1",
+        "dprTarget": "1",
+        "dprFloor": "1",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-900.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-1366x768.png"
+  },
+  {
+    "name": "live-1536x776",
+    "vp": "1536x776",
+    "dsf": 1,
+    "layout": {
+      "slot": {
+        "left": 773,
+        "top": 192,
+        "right": 1474,
+        "bottom": 660,
+        "w": 702,
+        "h": 468
+      },
+      "h1": {
+        "left": 47,
+        "top": 212,
+        "right": 709,
+        "bottom": 435,
+        "w": 662,
+        "h": 224
+      },
+      "lede": {
+        "left": 47,
+        "top": 463,
+        "right": 623,
+        "bottom": 556,
+        "w": 576,
+        "h": 93
+      },
+      "cta": {
+        "left": 47,
+        "top": 592,
+        "right": 227,
+        "bottom": 640,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 259,
+        "top": 594,
+        "right": 384,
+        "bottom": 638,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 1521,
+        "bottom": 76,
+        "w": 1521,
+        "h": 76
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "high",
+        "dpr": "1",
+        "dprTarget": "1",
+        "dprFloor": "1",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-900.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-1536x776.png"
+  },
+  {
+    "name": "live-1440x900",
+    "vp": "1440x900",
+    "dsf": 1,
+    "layout": {
+      "slot": {
+        "left": 725,
+        "top": 269,
+        "right": 1381,
+        "bottom": 707,
+        "w": 656,
+        "h": 437
+      },
+      "h1": {
+        "left": 44,
+        "top": 269,
+        "right": 661,
+        "bottom": 502,
+        "w": 616,
+        "h": 233
+      },
+      "lede": {
+        "left": 44,
+        "top": 530,
+        "right": 620,
+        "bottom": 623,
+        "w": 576,
+        "h": 93
+      },
+      "cta": {
+        "left": 44,
+        "top": 659,
+        "right": 225,
+        "bottom": 707,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 257,
+        "top": 661,
+        "right": 382,
+        "bottom": 705,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 1425,
+        "bottom": 76,
+        "w": 1425,
+        "h": 76
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "high",
+        "dpr": "1",
+        "dprTarget": "1",
+        "dprFloor": "1",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-900.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-1440x900.png"
+  },
+  {
+    "name": "live-1920x1080",
+    "vp": "1920x1080",
+    "dsf": 1,
+    "layout": {
+      "slot": {
+        "left": 965,
+        "top": 320,
+        "right": 1737,
+        "bottom": 836,
+        "w": 773,
+        "h": 515
+      },
+      "h1": {
+        "left": 168,
+        "top": 338,
+        "right": 901,
+        "bottom": 614,
+        "w": 733,
+        "h": 276
+      },
+      "lede": {
+        "left": 168,
+        "top": 642,
+        "right": 744,
+        "bottom": 735,
+        "w": 576,
+        "h": 93
+      },
+      "cta": {
+        "left": 168,
+        "top": 771,
+        "right": 348,
+        "bottom": 819,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 380,
+        "top": 773,
+        "right": 505,
+        "bottom": 817,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 1905,
+        "bottom": 76,
+        "w": 1905,
+        "h": 76
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "high",
+        "dpr": "1",
+        "dprTarget": "1",
+        "dprFloor": "1",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-900.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-1920x1080.png"
+  },
+  {
+    "name": "live-1024x768",
+    "vp": "1024x768",
+    "dsf": 1,
+    "layout": {
+      "slot": {
+        "left": 517,
+        "top": 270,
+        "right": 974,
+        "bottom": 574,
+        "w": 457,
+        "h": 305
+      },
+      "h1": {
+        "left": 35,
+        "top": 225,
+        "right": 477,
+        "bottom": 391,
+        "w": 441,
+        "h": 166
+      },
+      "lede": {
+        "left": 35,
+        "top": 419,
+        "right": 477,
+        "bottom": 535,
+        "w": 441,
+        "h": 116
+      },
+      "cta": {
+        "left": 35,
+        "top": 571,
+        "right": 216,
+        "bottom": 619,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 248,
+        "top": 573,
+        "right": 372,
+        "bottom": 617,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 1009,
+        "bottom": 76,
+        "w": 1009,
+        "h": 76
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "high",
+        "dpr": "1",
+        "dprTarget": "1",
+        "dprFloor": "1",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-900.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-1024x768.png"
+  },
+  {
+    "name": "live-390x844",
+    "vp": "390x844",
+    "dsf": 2,
+    "layout": {
+      "slot": {
+        "left": 21,
+        "top": 68,
+        "right": 369,
+        "bottom": 300,
+        "w": 347,
+        "h": 232
+      },
+      "h1": {
+        "left": 21,
+        "top": 312,
+        "right": 369,
+        "bottom": 436,
+        "w": 347,
+        "h": 124
+      },
+      "lede": {
+        "left": 21,
+        "top": 456,
+        "right": 369,
+        "bottom": 561,
+        "w": 347,
+        "h": 105
+      },
+      "cta": {
+        "left": 21,
+        "top": 589,
+        "right": 202,
+        "bottom": 637,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 234,
+        "top": 591,
+        "right": 358,
+        "bottom": 635,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 390,
+        "bottom": 64,
+        "w": 390,
+        "h": 64
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "mid",
+        "dpr": "2",
+        "dprTarget": "2",
+        "dprFloor": "1.5",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-phone-1200.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-390x844.png"
+  },
+  {
+    "name": "live-320x568",
+    "vp": "320x568",
+    "dsf": 2,
+    "layout": {
+      "slot": {
+        "left": 20,
+        "top": 68,
+        "right": 300,
+        "bottom": 255,
+        "w": 280,
+        "h": 187
+      },
+      "h1": {
+        "left": 20,
+        "top": 267,
+        "right": 300,
+        "bottom": 377,
+        "w": 280,
+        "h": 110
+      },
+      "lede": {
+        "left": 20,
+        "top": 397,
+        "right": 300,
+        "bottom": 555,
+        "w": 280,
+        "h": 158
+      },
+      "cta": {
+        "left": 20,
+        "top": 601,
+        "right": 201,
+        "bottom": 649,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 20,
+        "top": 657,
+        "right": 145,
+        "bottom": 701,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 320,
+        "bottom": 64,
+        "w": 320,
+        "h": 64
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "mid",
+        "dpr": "2",
+        "dprTarget": "2",
+        "dprFloor": "1.5",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-phone-600.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-320x568.png"
+  },
+  {
+    "name": "live-375x812",
+    "vp": "375x812",
+    "dsf": 2,
+    "layout": {
+      "slot": {
+        "left": 21,
+        "top": 68,
+        "right": 354,
+        "bottom": 290,
+        "w": 333,
+        "h": 222
+      },
+      "h1": {
+        "left": 21,
+        "top": 302,
+        "right": 354,
+        "bottom": 421,
+        "w": 333,
+        "h": 119
+      },
+      "lede": {
+        "left": 21,
+        "top": 441,
+        "right": 354,
+        "bottom": 573,
+        "w": 333,
+        "h": 132
+      },
+      "cta": {
+        "left": 21,
+        "top": 601,
+        "right": 202,
+        "bottom": 649,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 21,
+        "top": 657,
+        "right": 146,
+        "bottom": 701,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 375,
+        "bottom": 64,
+        "w": 375,
+        "h": 64
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "mid",
+        "dpr": "2",
+        "dprTarget": "2",
+        "dprFloor": "1.5",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-phone-1200.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-375x812.png"
+  },
+  {
+    "name": "live-430x932",
+    "vp": "430x932",
+    "dsf": 2,
+    "layout": {
+      "slot": {
+        "left": 22,
+        "top": 68,
+        "right": 408,
+        "bottom": 325,
+        "w": 386,
+        "h": 257
+      },
+      "h1": {
+        "left": 22,
+        "top": 337,
+        "right": 408,
+        "bottom": 474,
+        "w": 386,
+        "h": 137
+      },
+      "lede": {
+        "left": 22,
+        "top": 494,
+        "right": 408,
+        "bottom": 599,
+        "w": 386,
+        "h": 105
+      },
+      "cta": {
+        "left": 22,
+        "top": 627,
+        "right": 203,
+        "bottom": 675,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 235,
+        "top": 629,
+        "right": 359,
+        "bottom": 673,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 430,
+        "bottom": 64,
+        "w": 430,
+        "h": 64
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "mid",
+        "dpr": "2",
+        "dprTarget": "2",
+        "dprFloor": "1.5",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-phone-1200.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-430x932.png"
+  },
+  {
+    "name": "live-844x390",
+    "vp": "844x390",
+    "dsf": 2,
+    "layout": {
+      "slot": {
+        "left": 555,
+        "top": 128,
+        "right": 813,
+        "bottom": 300,
+        "w": 257,
+        "h": 172
+      },
+      "h1": {
+        "left": 31,
+        "top": 84,
+        "right": 523,
+        "bottom": 179,
+        "w": 492,
+        "h": 95
+      },
+      "lede": {
+        "left": 31,
+        "top": 203,
+        "right": 523,
+        "bottom": 275,
+        "w": 492,
+        "h": 72
+      },
+      "cta": {
+        "left": 31,
+        "top": 295,
+        "right": 212,
+        "bottom": 343,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 244,
+        "top": 297,
+        "right": 368,
+        "bottom": 341,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 844,
+        "bottom": 76,
+        "w": 844,
+        "h": 76
+      },
+      "stage": {
+        "stage": "webgl",
+        "tier": "mid",
+        "dpr": "1.75",
+        "dprTarget": "2",
+        "dprFloor": "1.5",
+        "loop": "live"
+      },
+      "still": {
+        "opacity": "0",
+        "src": "camera-fallback-hero-900.webp",
+        "alt": ""
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\live-844x390.png"
+  }
+]

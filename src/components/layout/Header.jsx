@@ -1,26 +1,38 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import Logo from '../brand/Logo.jsx';
+import NavIcon from '../ui/Icon.jsx';
 import { TransitionLink } from '../motion/PageTransition.jsx';
-import { primaryNav } from '../../content/navigation.js';
+import { menuNav } from '../../content/navigation.js';
 import { appStore, useAppStore } from '../../lib/store.js';
 
-/** Primary link: plain label, gold underline on hover, focus and for the current page. */
+/**
+ * Primary link: a 16 px outline icon and the label. The icon takes the gold
+ * accent on hover, keyboard focus and for the current page, where a gold
+ * underline also runs under the label.
+ */
 function NavItem({ item, active }) {
   return (
     <li>
       <TransitionLink
         to={item.to}
         aria-current={active ? 'page' : undefined}
-        className="type-nav group relative flex min-h-11 items-center px-1"
+        className="type-nav group relative flex min-h-11 items-center gap-1.5 px-1.5 lg:gap-2"
       >
-        {item.label}
+        {/* The underline comes first: tests and styles read the link's first aria-hidden span. */}
         <span
           aria-hidden="true"
-          className={`absolute inset-x-1 bottom-1.5 h-0.5 origin-left bg-gold-500 transition-transform duration-500 ease-[var(--ease-out-expo)] light:bg-gold-600 ${
+          className={`absolute inset-x-1.5 bottom-1.5 h-0.5 origin-left bg-gold-500 transition-transform duration-500 ease-[var(--ease-out-expo)] light:bg-gold-700 ${
             active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100'
           }`}
         />
+        <NavIcon
+          name={item.icon}
+          className={`size-[0.9375rem] transition-colors duration-300 lg:size-4 ${
+            active ? 'text-gold-500 light:text-gold-700' : 'text-current group-hover:text-gold-500 group-focus-visible:text-gold-500 light:group-hover:text-gold-700 light:group-focus-visible:text-gold-700'
+          }`}
+        />
+        {item.label}
       </TransitionLink>
     </li>
   );
@@ -104,14 +116,15 @@ export default function Header() {
         } ${menuOpen ? '!opacity-0' : ''}`}
       />
       <div className="shell flex h-[var(--header-h)] items-center justify-between gap-6">
-        <TransitionLink to="/" aria-label="InnoVigil Technologies, home" className="-ml-1 flex min-h-11 min-w-11 items-center px-1">
-          <Logo variant="crest" className="h-10 w-auto md:hidden" title="InnoVigil Technologies" />
-          <Logo variant={light ? 'on-light' : 'on-dark'} className="hidden h-9 w-auto md:block lg:h-10" title="InnoVigil Technologies" />
+        {/* Crest up to 1023 px (phones and tablets, where six labelled links share the bar), the horizontal logo from 1024 px. */}
+        <TransitionLink to="/" aria-label="InnoVigil Technologies, home" className="-ml-1 flex min-h-11 min-w-11 shrink-0 items-center px-1">
+          <Logo variant="crest" className="h-10 w-auto lg:hidden" title="InnoVigil Technologies" />
+          <Logo variant={light ? 'on-light' : 'on-dark'} className="hidden h-10 w-auto lg:block" title="InnoVigil Technologies" />
         </TransitionLink>
 
         <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-3 lg:gap-7">
-            {primaryNav.map((item) => (
+          <ul className="flex items-center gap-0.5 lg:gap-3 xl:gap-5">
+            {menuNav.map((item) => (
               <NavItem key={item.to} item={item} active={pathname === item.to} />
             ))}
           </ul>

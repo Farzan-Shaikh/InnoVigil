@@ -1,5 +1,17 @@
 import * as THREE from 'three';
 
+/**
+ * The shared stage's camera and global look (src/three/Stage.jsx), also used by
+ * the still renderer (scripts/camera-fallback/) so both project and light the
+ * model the same way.
+ */
+export const STAGE = {
+  camera: { fov: 30, position: [0, 0, 20], near: 0.1, far: 80 },
+  exposure: 1.05,
+  ambient: 0.12,
+  sun: { position: [6, 8, 6], intensity: 0.6, color: '#ffffff' },
+};
+
 /** Visible width/height of the z = depth plane for a perspective camera looking down -Z. */
 export function planeAt(camera, depth = 0) {
   const dist = camera.position.z - depth;

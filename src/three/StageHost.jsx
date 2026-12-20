@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import { appStore, useAppStore } from '../lib/store.js';
-import { hasWebGL } from '../lib/device.js';
+import { probeWebGL } from '../lib/device.js';
 import StaticStage from './StaticStage.jsx';
 import { CAMERA_MODEL_URL } from './assets.js';
 
@@ -40,24 +40,31 @@ function preloadModel() {
 /**
  * Mounts the shared WebGL stage when the browser has hardware WebGL, otherwise
  * (or after any failure) the lightweight static stage. The capability probe
- * runs after the first paint so it never delays text, and the stage chunk and
- * camera model are only requested when they will be used.
+ * runs after the first paint, in a worker where possible (src/lib/device.js
+ * probeWebGL), so it never delays text or the startup animation, and the stage
+ * chunk and camera model are only requested when they will be used.
  */
 export default function StageHost() {
   const [supported, setSupported] = useState(null); // null until probed
   const status = useAppStore((s) => s.stage);
 
   useEffect(() => {
+    let cancelled = false;
     const id = setTimeout(() => {
-      const ok = hasWebGL();
-      if (ok) {
-        preloadModel();
-        loadStage();
-      }
-      appStore.set({ stage: ok ? 'loading' : 'unsupported' });
-      setSupported(ok);
+      probeWebGL().then((ok) => {
+        if (cancelled) return;
+        if (ok) {
+          preloadModel();
+          loadStage();
+        }
+        appStore.set({ stage: ok ? 'loading' : 'unsupported' });
+        setSupported(ok);
+      });
     }, 0);
-    return () => clearTimeout(id);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
   }, []);
 
   const staticMode = supported === false || status === 'failed';

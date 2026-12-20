@@ -1,6 +1,6 @@
 import Logo from '../brand/Logo.jsx';
 import { TransitionLink } from '../motion/PageTransition.jsx';
-import ArrowLink, { Arrow } from '../ui/ArrowLink.jsx';
+import TextLink from '../ui/TextLink.jsx';
 import { footerNav } from '../../content/navigation.js';
 import { company } from '../../content/company.js';
 import { footer as copy } from '../../content/pages.js';
@@ -8,6 +8,7 @@ import { photos } from '../../content/photography.js';
 import { scrollToTop } from '../motion/SmoothScroll.jsx';
 
 // Photographs whose licence requires a visible credit (src/content/photography.js).
+// None does today (Unsplash License); the line appears automatically when one is added.
 const credits = Object.entries(photos)
   .filter(([, p]) => p?.attributionRequired === true)
   .map(([id, p]) => ({ id, ...p }));
@@ -22,28 +23,31 @@ function ExternalLink({ href, children }) {
   );
 }
 
-/** Footer: logo and tagline, link groups, registered office, legal line and disclaimer. */
+/**
+ * Footer in three groups (the company, the pages, the registered office) over a
+ * single legal line. Phones stack them in that order.
+ */
 export default function Footer() {
   const year = new Date().getFullYear();
   const tagline = company.taglines?.secondary || company.tagline;
+  const office = company.registeredOffice;
   return (
     <footer data-theme="dark" data-stage-cover="" className="relative z-[1] bg-navy-975 text-paper">
-      <div className="shell pt-16 md:pt-24">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12">
-          <div className="col-span-2 md:col-span-12 lg:col-span-4">
-            {/* The subtitle lockup needs about 120 px of height to stay legible (docs/BRAND.md). */}
-            <Logo variant="on-dark" subtitle className="h-auto w-full max-w-[23rem]" title={company.displayName} />
-            <p className="mt-7 text-lede font-medium text-paper">{tagline}</p>
-            <p className="mt-3 max-w-[22rem] text-small text-slate-300">{copy.summary}</p>
+      <div className="shell pt-14 md:pt-20">
+        <div className="grid gap-y-10 md:grid-cols-12 md:gap-x-6">
+          <div className="md:col-span-12 lg:col-span-5">
+            <Logo variant="on-dark" className="h-11 w-auto" title={company.displayName} />
+            <p className="mt-6 font-medium text-paper">{tagline}</p>
+            <p className="mt-2 max-w-[26rem] text-small text-slate-300">{copy.summary}</p>
           </div>
 
           {footerNav.map((group) => (
-            <nav key={group.id} aria-label={group.title} className="md:col-span-3 lg:col-span-2 lg:col-start-auto">
+            <nav key={group.id} aria-label={group.title} className="md:col-span-5 lg:col-span-3">
               <h2 className="type-kicker text-slate-300">{group.title}</h2>
-              <ul className="mt-4 space-y-0.5">
+              <ul className="mt-3 grid grid-cols-2 gap-x-6 md:grid-cols-1">
                 {group.links.map((l) => (
                   <li key={l.to}>
-                    <TransitionLink to={l.to} className="inline-flex min-h-10 items-center text-[0.9375rem] text-paper transition-colors hover:text-link">
+                    <TransitionLink to={l.to} className="inline-flex min-h-10 items-center text-[0.9375rem] text-paper transition-colors duration-300 hover:text-link">
                       {l.label}
                     </TransitionLink>
                   </li>
@@ -52,55 +56,50 @@ export default function Footer() {
             </nav>
           ))}
 
-          <div className="col-span-2 md:col-span-6 lg:col-span-4">
-            <h2 className="type-kicker text-slate-300">Registered office</h2>
-            <address className="mt-4 text-small not-italic leading-relaxed text-paper">
-              <span className="block font-semibold">{company.legalName}</span>
-              {company.registeredOffice.lines.map((line) => (
-                <span key={line} className="block text-slate-300">
+          <div className="md:col-span-7 lg:col-span-4">
+            <h2 className="type-kicker text-slate-300">{copy.office}</h2>
+            <address className="mt-4 text-small not-italic leading-relaxed text-slate-300">
+              {office.lines.map((line) => (
+                <span key={line} className="block">
                   {line}
                 </span>
               ))}
             </address>
-            <ArrowLink href={company.registeredOffice.mapUrl} external className="mt-3">
-              Open in Google Maps
-            </ArrowLink>
+            <TextLink href={office.mapUrl} external className="mt-3">
+              {copy.map}
+            </TextLink>
           </div>
         </div>
 
-        <div className="mt-16 grid gap-6 border-t border-line py-8 md:mt-20 md:grid-cols-12 md:items-start md:gap-x-6">
-          <p className="text-small text-muted md:col-span-4">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line py-6 md:mt-16">
+          <p className="text-small text-muted">
             © {year} {company.legalName}
           </p>
-          <div className="text-small text-muted md:col-span-6">
-            <p className="max-w-[34rem]">{copy.disclaimer}</p>
-            {credits.length ? (
-              <p className="mt-2 max-w-[40rem]">
-                Photographs:{' '}
-                {credits.map((p, i) => (
-                  <span key={p.id}>
-                    {i > 0 ? '; ' : null}
-                    <ExternalLink href={p.credit?.url || p.sourceUrl}>{p.credit?.name || p.source}</ExternalLink>
-                    {p.source ? `, ${p.source}` : null}
-                    {p.licence ? (
-                      <>
-                        {' ('}
-                        <ExternalLink href={p.licenceUrl}>{p.licence}</ExternalLink>
-                        {')'}
-                      </>
-                    ) : null}
-                  </span>
-                ))}
-              </p>
-            ) : null}
-          </div>
+          {credits.length ? (
+            <p className="text-small text-muted">
+              Photographs:{' '}
+              {credits.map((p, i) => (
+                <span key={p.id}>
+                  {i > 0 ? '; ' : null}
+                  <ExternalLink href={p.credit?.url || p.sourceUrl}>{p.credit?.name || p.source}</ExternalLink>
+                  {p.source ? `, ${p.source}` : null}
+                  {p.licence ? (
+                    <>
+                      {' ('}
+                      <ExternalLink href={p.licenceUrl}>{p.licence}</ExternalLink>
+                      {')'}
+                    </>
+                  ) : null}
+                </span>
+              ))}
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={() => scrollToTop({ immediate: false })}
-            className="inline-flex min-h-11 items-center gap-2 justify-self-start whitespace-nowrap text-small font-semibold text-paper transition-colors hover:text-link md:col-span-2 md:justify-self-end md:-mt-3"
+            className="inline-flex min-h-11 items-center whitespace-nowrap text-small font-semibold text-paper underline decoration-paper/40 underline-offset-4 transition-colors duration-300 hover:text-link hover:decoration-current"
           >
-            Back to top
-            <Arrow className="-rotate-90" />
+            {copy.top}
           </button>
         </div>
       </div>

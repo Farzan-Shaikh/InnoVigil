@@ -1,0 +1,134 @@
+[
+  {
+    "name": "static-off-1536x776",
+    "vp": "1536x776",
+    "dsf": 1,
+    "layout": {
+      "slot": {
+        "left": 773,
+        "top": 192,
+        "right": 1474,
+        "bottom": 660,
+        "w": 702,
+        "h": 468
+      },
+      "h1": {
+        "left": 47,
+        "top": 212,
+        "right": 709,
+        "bottom": 435,
+        "w": 662,
+        "h": 224
+      },
+      "lede": {
+        "left": 47,
+        "top": 463,
+        "right": 623,
+        "bottom": 556,
+        "w": 576,
+        "h": 93
+      },
+      "cta": {
+        "left": 47,
+        "top": 592,
+        "right": 227,
+        "bottom": 640,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 259,
+        "top": 594,
+        "right": 384,
+        "bottom": 638,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 1521,
+        "bottom": 76,
+        "w": 1521,
+        "h": 76
+      },
+      "stage": {
+        "stage": "static"
+      },
+      "still": {
+        "opacity": "1",
+        "src": "camera-fallback-hero-900.webp",
+        "alt": "Illustrative 3D model of a CCTV camera"
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\static-off-1536x776.png"
+  },
+  {
+    "name": "static-off-390x844",
+    "vp": "390x844",
+    "dsf": 2,
+    "layout": {
+      "slot": {
+        "left": 21,
+        "top": 68,
+        "right": 369,
+        "bottom": 300,
+        "w": 347,
+        "h": 232
+      },
+      "h1": {
+        "left": 21,
+        "top": 312,
+        "right": 369,
+        "bottom": 436,
+        "w": 347,
+        "h": 124
+      },
+      "lede": {
+        "left": 21,
+        "top": 456,
+        "right": 369,
+        "bottom": 561,
+        "w": 347,
+        "h": 105
+      },
+      "cta": {
+        "left": 21,
+        "top": 589,
+        "right": 202,
+        "bottom": 637,
+        "w": 181,
+        "h": 48
+      },
+      "cta2": {
+        "left": 234,
+        "top": 591,
+        "right": 358,
+        "bottom": 635,
+        "w": 125,
+        "h": 44
+      },
+      "header": {
+        "left": 0,
+        "top": 0,
+        "right": 390,
+        "bottom": 64,
+        "w": 390,
+        "h": 64
+      },
+      "stage": {
+        "stage": "static"
+      },
+      "still": {
+        "opacity": "1",
+        "src": "camera-fallback-hero-phone-1200.webp",
+        "alt": "Illustrative 3D model of a CCTV camera"
+      }
+    },
+    "errors": [],
+    "debug": null,
+    "visual": "docs\\screenshots\\final-review\\3d\\static-off-390x844.png"
+  }
+]

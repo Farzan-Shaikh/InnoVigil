@@ -1,0 +1,646 @@
+{
+  "base": "http://localhost:4180",
+  "to": "/about",
+  "via": "header",
+  "viewport": "1536x776",
+  "drawnBeforeAction": true,
+  "frames": [
+    {
+      "file": "f00-81ms.jpg",
+      "ms": -81,
+      "path": "/",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00036ms.jpg",
+      "ms": 36,
+      "path": "/",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00152ms.jpg",
+      "ms": 152,
+      "path": "/",
+      "panel": "visible|inset(23.1625% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00269ms.jpg",
+      "ms": 269,
+      "path": "/",
+      "panel": "visible|inset(0.1659% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00302ms.jpg",
+      "ms": 302,
+      "path": "/",
+      "panel": "visible|inset(0.1659% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00519ms.jpg",
+      "ms": 519,
+      "path": "/",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00636ms.jpg",
+      "ms": 636,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00652ms.jpg",
+      "ms": 652,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00669ms.jpg",
+      "ms": 669,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00686ms.jpg",
+      "ms": 686,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00702ms.jpg",
+      "ms": 702,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00719ms.jpg",
+      "ms": 719,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00736ms.jpg",
+      "ms": 736,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00752ms.jpg",
+      "ms": 752,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00769ms.jpg",
+      "ms": 769,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00852ms.jpg",
+      "ms": 852,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00969ms.jpg",
+      "ms": 969,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f00986ms.jpg",
+      "ms": 986,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f01002ms.jpg",
+      "ms": 1002,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "file": "f01102ms.jpg",
+      "ms": 1102,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f01119ms.jpg",
+      "ms": 1119,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f01136ms.jpg",
+      "ms": 1136,
+      "path": "/about",
+      "panel": "visible|inset(0% 0% 90.2805%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f01152ms.jpg",
+      "ms": 1152,
+      "path": "/about",
+      "panel": "visible|inset(0% 0% 90.2805%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f01169ms.jpg",
+      "ms": 1169,
+      "path": "/about",
+      "panel": "visible|inset(0% 0% 96.3442%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f02852ms.jpg",
+      "ms": 2852,
+      "path": "/about",
+      "panel": "visible|inset(0% 0% 96.3442%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f02869ms.jpg",
+      "ms": 2869,
+      "path": "/about",
+      "panel": "visible|inset(0% 0% 96.3442%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f02885ms.jpg",
+      "ms": 2885,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f03002ms.jpg",
+      "ms": 3002,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f03119ms.jpg",
+      "ms": 3119,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f03402ms.jpg",
+      "ms": 3402,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f03269ms.jpg",
+      "ms": 3269,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f03552ms.jpg",
+      "ms": 3552,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f03685ms.jpg",
+      "ms": 3685,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f03802ms.jpg",
+      "ms": 3802,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f03902ms.jpg",
+      "ms": 3902,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04019ms.jpg",
+      "ms": 4019,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04119ms.jpg",
+      "ms": 4119,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04219ms.jpg",
+      "ms": 4219,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04319ms.jpg",
+      "ms": 4319,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04419ms.jpg",
+      "ms": 4419,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04519ms.jpg",
+      "ms": 4519,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04619ms.jpg",
+      "ms": 4619,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04719ms.jpg",
+      "ms": 4719,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04819ms.jpg",
+      "ms": 4819,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f04919ms.jpg",
+      "ms": 4919,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "file": "f05019ms.jpg",
+      "ms": 5019,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    }
+  ],
+  "log": [
+    {
+      "t": -667,
+      "path": "/",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": -472,
+      "path": "/",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": -427,
+      "path": "/",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": -214,
+      "path": "/",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": -91,
+      "path": "/",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": 43,
+      "path": "/",
+      "panel": "visible|inset(91.8705% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": 148,
+      "path": "/",
+      "panel": "visible|inset(23.1625% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": 268,
+      "path": "/",
+      "panel": "visible|inset(0.1659% 0% 0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": 313,
+      "path": "/",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": 545,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": "0"
+    },
+    {
+      "t": 1101,
+      "path": "/about",
+      "panel": "visible|inset(0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 1130,
+      "path": "/about",
+      "panel": "visible|inset(0% 0% 90.2805%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 1157,
+      "path": "/about",
+      "panel": "visible|inset(0% 0% 95.0828%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 1165,
+      "path": "/about",
+      "panel": "visible|inset(0% 0% 96.3442%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 2871,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 2879,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 2889,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 2998,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 3123,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 3268,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 3407,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 3547,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 3689,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 3797,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 3913,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4011,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4113,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4219,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4311,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4413,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4518,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4612,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4720,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4814,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 4914,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 5029,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 5185,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    },
+    {
+      "t": 5263,
+      "path": "/about",
+      "panel": "hidden|inset(100% 0% 0%)",
+      "camera": null,
+      "still": null
+    }
+  ],
+  "errors": []
+}

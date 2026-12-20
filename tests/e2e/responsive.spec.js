@@ -9,9 +9,11 @@ const VIEWPORTS = [
   { width: 375, height: 667, phone: true }, // iPhone SE (2nd/3rd gen)
   { width: 390, height: 844, phone: true }, // iPhone 12–14
   { width: 393, height: 852, phone: true }, // iPhone 15/16, Pixel
+  { width: 412, height: 915, phone: true }, // Pixel 7/8, Galaxy S2x
   { width: 414, height: 896, phone: true }, // iPhone 11 / XR
   { width: 430, height: 932, phone: true }, // iPhone Pro Max
   { width: 768, height: 1024 },
+  { width: 820, height: 1180 }, // iPad Air
   { width: 1024, height: 768 },
   { width: 1280, height: 800 },
   { width: 1366, height: 768 },
@@ -123,7 +125,7 @@ function measureLayout() {
   const h1 = document.querySelector('main h1');
   const hr = header.getBoundingClientRect();
   const h1r = h1.getBoundingClientRect();
-  const slot = document.querySelector('main section[aria-labelledby="hero-title"] figure > div.aspect-square');
+  const slot = document.querySelector('main section[aria-labelledby="hero-title"] [data-camera-slot="home-hero"]');
   const sr = slot ? slot.getBoundingClientRect() : null;
   const cta = document.querySelector('main section[aria-labelledby="hero-title"] [data-cta="primary"]');
   // The CTA may still be lifted by its reveal transform; the layout position is what counts.
@@ -237,5 +239,91 @@ for (const vp of LANDSCAPE) {
         }
       });
     }
+  });
+}
+
+/*
+ * Home hero first screen (client brief): on short laptops the headline, the
+ * introduction, both actions and the camera are all visible without scrolling;
+ * on a 390 × 844 phone the camera sits above the copy and the primary action is
+ * on the first screen. Positions are layout positions (reveal transforms undone).
+ */
+function heroBoxes() {
+  const hero = document.querySelector('main section[aria-labelledby="hero-title"]');
+  const box = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const t = new DOMMatrixReadOnly(getComputedStyle(el.closest('[style*="transform"]') || el).transform);
+    return { top: r.top - t.m42, bottom: r.bottom - t.m42, left: r.left, right: r.right };
+  };
+  return {
+    vh: window.innerHeight,
+    vw: document.documentElement.clientWidth,
+    header: document.querySelector('header').getBoundingClientRect().bottom,
+    h1: box(hero.querySelector('h1')),
+    lede: box(hero.querySelector('p')),
+    primary: box(hero.querySelector('[data-cta="primary"]')),
+    secondary: box(hero.querySelector('[data-cta="secondary"]')),
+    camera: box(hero.querySelector('[data-camera-slot="home-hero"]')),
+  };
+}
+
+for (const vp of [
+  { width: 1366, height: 768 },
+  { width: 1536, height: 776 },
+  { width: 1440, height: 900 },
+]) {
+  test.describe(`home hero first screen ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
+    test('headline, introduction, both actions and the camera fit without scrolling; text left, camera right', async ({ page }, testInfo) => {
+      await open(page, '/');
+      const m = await page.evaluate(heroBoxes);
+      await attachJson(testInfo, 'hero.json', m);
+      for (const k of ['h1', 'lede', 'primary', 'secondary', 'camera']) {
+        expect(m[k].top, `${k} below the header`).toBeGreaterThanOrEqual(m.header - 0.5);
+        expect(m[k].bottom, `${k} inside the first screen`).toBeLessThanOrEqual(m.vh);
+      }
+      // One compact group on the left, the camera on the right.
+      expect(m.camera.left, 'camera right of the text group').toBeGreaterThan(Math.max(m.h1.right, m.lede.right));
+      expect(m.primary.top - m.h1.bottom, 'actions close to the headline').toBeLessThan(220);
+    });
+  });
+}
+
+test.describe('home hero first screen, phone 390x844', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test('the camera above the copy, the headline, introduction and primary action on the first screen', async ({ page }) => {
+    await open(page, '/');
+    const m = await page.evaluate(heroBoxes);
+    expect(m.camera.top).toBeGreaterThanOrEqual(m.header - 0.5);
+    expect(m.camera.bottom).toBeLessThanOrEqual(m.h1.top);
+    // No giant empty band between the camera and the headline.
+    expect(m.h1.top - m.camera.bottom).toBeLessThan(48);
+    expect(m.primary.bottom, 'primary action on the first screen').toBeLessThanOrEqual(m.vh);
+    expect(m.lede.bottom).toBeLessThanOrEqual(m.primary.top);
+  });
+});
+
+// Final round: on phones the camera sits upper right (an asymmetric composition), its
+// slot centred at ~58–62 % of the width and kept inside the viewport.
+for (const [width, height] of [
+  [320, 568],
+  [360, 740],
+  [375, 667],
+  [390, 844],
+  [412, 915],
+  [430, 932],
+]) {
+  test.describe(`home hero camera placement, phone ${width}x${height}`, () => {
+    test.use({ viewport: { width, height }, isMobile: true, hasTouch: true });
+    test('the camera slot sits right of centre, inside the viewport', async ({ page }) => {
+      await open(page, '/');
+      const r = await page.locator('main section[aria-labelledby="hero-title"] [data-camera-slot="home-hero"]').boundingBox();
+      const centre = (r.x + r.width / 2) / width;
+      expect(centre, `slot centre at ${(centre * 100).toFixed(1)} % of the width`).toBeGreaterThan(0.55);
+      expect(centre, `slot centre at ${(centre * 100).toFixed(1)} % of the width`).toBeLessThan(0.66);
+      expect(r.x, 'slot left edge inside the viewport').toBeGreaterThanOrEqual(0);
+      expect(r.x + r.width, 'slot right edge inside the viewport').toBeLessThanOrEqual(width + 0.5);
+    });
   });
 }

@@ -72,12 +72,12 @@ test('Home appears once in the active menu and is marked current on the home pag
   }
 });
 
-test('founder names: exactly Hina Khan and Rahul Jadhav, no earlier spelling', async ({ page }) => {
+test('founder names: exactly Heena Khan and Rahul Jadhav, no earlier spelling', async ({ page }) => {
   await open(page, '/leadership');
   const names = await page.locator('main article h2').evaluateAll((hs) => hs.map((h) => h.textContent.replace(/\s+/g, ' ').trim()));
-  expect(names).toEqual(['Hina Khan', 'Rahul Jadhav']);
+  expect(names).toEqual(['Heena Khan', 'Rahul Jadhav']);
   const text = await page.evaluate(() => `${document.title}\n${document.body.innerText}\n${[...document.querySelectorAll('[alt]')].map((i) => i.alt).join('\n')}`);
-  expect(text).not.toMatch(/\b(?:heena|asif|suresh)\b/i);
+  expect(text).not.toMatch(/\b(?:hina|asif|suresh)\b/i);
 });
 
 test('fonts: Manrope headings and Inter text are loaded and applied', async ({ page }) => {

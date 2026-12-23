@@ -45,7 +45,7 @@ for (const vp of [
       await expect(page.locator('[data-stage="static"]')).toHaveCount(0);
       const canvas = host.locator('canvas');
       await expect(canvas).toHaveCount(1, { timeout: 20_000 });
-      await expect(page.locator('canvas')).toHaveCount(1); // one shared context, no second canvas
+      await expect(page.locator('canvas:not(.lens-canvas)')).toHaveCount(1); // one shared context, no second one (the partner section's 2D canvas aside)
       const size = await canvas.evaluate((c) => ({ w: c.width, h: c.height, cssW: c.clientWidth, cssH: c.clientHeight }));
       expect(size.w).toBeGreaterThan(0);
       expect(size.h).toBeGreaterThan(0);

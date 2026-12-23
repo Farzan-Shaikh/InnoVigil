@@ -395,6 +395,172 @@ footer {
   }
 }
 
+/* Enquiry form feedback (components/contact/EnquiryForm.jsx): a short rise, then the mark is drawn. */
+@keyframes enquiry-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.5rem, 0);
+  }
+}
+@keyframes enquiry-draw {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+}
+.enquiry-reveal {
+  animation: enquiry-reveal 0.5s var(--ease-out-expo) both;
+}
+.enquiry-ring,
+.enquiry-check {
+  stroke-dasharray: 1 2;
+  animation: enquiry-draw 0.6s 0.15s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.enquiry-check {
+  animation-duration: 0.35s;
+  animation-delay: 0.65s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .enquiry-reveal,
+  .enquiry-ring,
+  .enquiry-check {
+    animation: none;
+  }
+}
+
+/*
+ * Technology partners "Lens" (components/home/TechnologyPartnersLens.jsx).
+ * The section is several screens tall and its stage sticks to the top, so the
+ * scroll drives the shot. The stage is as tall as the largest viewport (no gap when
+ * a phone hides its address bar); the content is laid out in the smallest one.
+ */
+.lens {
+  height: 420vh;
+  height: 420lvh;
+}
+.lens-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #1a4a86, #081c3a 55%, var(--color-navy-975));
+}
+.lens-canvas,
+.lens-glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lens-glass {
+  background: radial-gradient(circle at 50% 50%, #0b3160, #061a38 55%, #020814);
+  opacity: 0;
+}
+.lens-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  padding: calc(var(--header-safe) + 1rem) var(--spacing-gutter) 1.5rem;
+}
+.lens-rings {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.lens-rings i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2);
+  border: 1px solid rgb(79 143 214 / 0.3);
+  border-top-color: rgb(143 196 255 / 0.8);
+  border-radius: 50%;
+}
+.lens-rings i:nth-child(1) {
+  --d: 72vmax;
+}
+.lens-rings i:nth-child(2) {
+  --d: 92vmax;
+  border-top-color: rgb(79 143 214 / 0.3);
+  border-bottom-color: var(--color-gold-500);
+}
+.lens-rings i:nth-child(3) {
+  --d: 112vmax;
+}
+.lens-title {
+  position: relative;
+}
+.lens-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+  width: 100%;
+  max-width: 26rem;
+  margin: auto;
+  padding: 0;
+  list-style: none;
+}
+.lens-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(4.5rem, 10svh);
+  min-width: 0;
+  background-color: rgb(143 196 255 / 0.06);
+  border: 1px solid rgb(143 196 255 / 0.24);
+  border-radius: 0.625rem;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.lens-tile img {
+  width: calc(var(--logo-w) * var(--logo-scale, 0.76));
+  max-width: 80%;
+  max-height: 76%;
+  object-fit: contain;
+}
+.lens-tile[data-arriving] {
+  border-color: var(--color-gold-500);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lens-tile:hover {
+    background-color: rgb(143 196 255 / 0.14);
+    border-color: var(--color-gold-500);
+  }
+}
+@media (min-width: 48rem), (orientation: landscape) {
+  .lens-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.5rem, 1.2vw, 1rem);
+    max-width: 69rem;
+  }
+  .lens-tile {
+    height: min(5.75rem, 18svh, 9vw);
+  }
+}
+@media (min-width: 80rem) {
+  .lens-tile {
+    --logo-scale: 0.94;
+    border-radius: 0.75rem;
+  }
+}
+/* Reduced motion: an ordinary block, nothing pinned. */
+.lens[data-static],
+.lens[data-static] .lens-stage,
+.lens[data-static] .lens-view {
+  position: relative;
+  height: auto;
+}
+.lens[data-static] .lens-view {
+  gap: 2rem;
+  padding-block: 5rem;
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

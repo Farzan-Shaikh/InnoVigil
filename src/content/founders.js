@@ -12,12 +12,12 @@
 // module can never take part in an import cycle.
 
 export const FOUNDER_NAMES = Object.freeze({
-  hina: 'Hina Khan',
+  heena: 'Heena Khan',
   rahul: 'Rahul Jadhav',
 });
 
 /** Fragment ids. `legacyIds` keep old inbound links (/leadership#…) working. */
 export const FOUNDER_IDS = Object.freeze({
-  hina: { id: 'hina-khan', legacyIds: ['heena-asif-khan'] },
+  heena: { id: 'heena-khan', legacyIds: ['hina-khan', 'heena-asif-khan'] },
   rahul: { id: 'rahul-jadhav', legacyIds: ['rahul-suresh-jadhav'] },
 });

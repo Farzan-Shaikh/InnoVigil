@@ -10,7 +10,8 @@ test('default headless (SwiftShader) gets the static stage and the pre-rendered 
   await open(page, '/');
   await expect(page.locator('[data-stage="static"]')).toHaveCount(1);
   await expect(page.locator('[data-stage="webgl"]')).toHaveCount(0);
-  await expect(page.locator('canvas')).toHaveCount(0);
+  // The partner section's own 2D canvas is not part of the stage.
+  await expect(page.locator('canvas:not(.lens-canvas)')).toHaveCount(0);
   // Navy-metal CSS orbs at the WebGL hero layout (src/three/CssOrbs.jsx): the
   // desktop hero preset has two orbs, low in the corners (src/three/orbPresets.js).
   await expect(page.locator('[data-stage="static"] span.rounded-full')).toHaveCount(2);

@@ -32,29 +32,21 @@ test.describe('contact page', () => {
     await expect(page.locator('main')).toContainText(contactPage.channels.pending);
   });
 
-  test('enquiry form is disabled and explains why (no VITE_ENQUIRY_ENDPOINT)', async ({ page }) => {
+  test('without the server function (this static preview) the form reports a failure, never success', async ({ page }) => {
     await open(page, '/contact');
     const form = page.locator('main form');
     await expect(form).toHaveCount(1);
-    const submit = form.locator('button[type="submit"]');
-    await expect(submit).toBeDisabled();
-    await expect(submit).toHaveAttribute('aria-disabled', 'true');
     const status = form.locator('[role="status"]');
-    await expect(status).toHaveText(contactPage.form.notConfigured);
     // The form references its status message.
-    const describedBy = await form.getAttribute('aria-describedby');
-    expect(await status.getAttribute('id')).toBe(describedBy);
-
-    // Submitting by keyboard sends nothing.
-    const posts = [];
-    page.on('request', (r) => r.method() === 'POST' && posts.push(r.url()));
+    expect(await status.getAttribute('id')).toBe(await form.getAttribute('aria-describedby'));
+    // A static host may answer any path with index.html and status 200.
+    await page.route('**/api/enquiry', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>InnoVigil</title>' }));
     await form.locator('input[name="name"]').fill('QA Test');
     await form.locator('input[name="email"]').fill('qa@example.com');
     await form.locator('textarea[name="message"]').fill('Testing the enquiry form, please ignore.');
     await form.locator('input[name="email"]').press('Enter');
-    await page.waitForTimeout(500);
-    expect(posts).toEqual([]);
-    await expect(status).toHaveText(contactPage.form.notConfigured);
+    await expect(status).toHaveText(contactPage.form.failed);
+    await expect(form).not.toContainText(contactPage.form.sentTitle);
   });
 
   test('every form control has an associated label', async ({ page }) => {

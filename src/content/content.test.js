@@ -256,8 +256,8 @@ describe('solutions, services and industries', () => {
 });
 
 describe('leadership', () => {
-  it('lists Hina first, then Rahul, with unconfirmed portrait mapping', () => {
-    expect(leaders.map((l) => l.id)).toEqual(['hina-khan', 'rahul-jadhav']);
+  it('lists Heena first, then Rahul, with unconfirmed portrait mapping', () => {
+    expect(leaders.map((l) => l.id)).toEqual(['heena-khan', 'rahul-jadhav']);
     for (const leader of leaders) {
       expect(leader.mappingConfirmed).toBe(false);
       expect(leader.bio).toHaveLength(4);
@@ -267,9 +267,9 @@ describe('leadership', () => {
   });
 
   it('uses exactly the corrected display names, with roles kept separate', () => {
-    expect(FOUNDER_NAMES).toEqual({ hina: 'Hina Khan', rahul: 'Rahul Jadhav' });
-    expect(leaders.map((l) => l.name)).toEqual(['Hina Khan', 'Rahul Jadhav']);
-    expect(founderNamesText).toBe('Hina Khan and Rahul Jadhav');
+    expect(FOUNDER_NAMES).toEqual({ heena: 'Heena Khan', rahul: 'Rahul Jadhav' });
+    expect(leaders.map((l) => l.name)).toEqual(['Heena Khan', 'Rahul Jadhav']);
+    expect(founderNamesText).toBe('Heena Khan and Rahul Jadhav');
     for (const leader of leaders) {
       // No middle names, titles or honorifics in the name field.
       expect(leader.name, leader.id).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
@@ -279,12 +279,12 @@ describe('leadership', () => {
       expect(leader.role).toBe('Founder & Director');
       expect(leader.department.length).toBeGreaterThan(0);
     }
-    expect(company.background[1]).toContain('founded by Hina Khan and Rahul Jadhav.');
-    expect(seo.routes['/leadership'].description).toContain('Hina Khan and Rahul Jadhav');
+    expect(company.background[1]).toContain('founded by Heena Khan and Rahul Jadhav.');
+    expect(seo.routes['/leadership'].description).toContain('Heena Khan and Rahul Jadhav');
   });
 
   it('never publishes the earlier spellings, outside the unrendered registration record', () => {
-    const old = /\b(?:heena|asif|suresh)\b/i;
+    const old = /\b(?:hina|asif|suresh)\b/i;
     // Excepted: the registration record and the old fragment ids kept as link aliases
     // (neither is rendered; tests/e2e/founders.spec.js checks the pages themselves).
     const hits = strings
@@ -297,7 +297,7 @@ describe('leadership', () => {
   });
 
   it('keeps old founder anchors working through aliases', () => {
-    expect(leaderAnchorAliases).toEqual({ 'heena-asif-khan': 'hina-khan', 'rahul-suresh-jadhav': 'rahul-jadhav' });
+    expect(leaderAnchorAliases).toEqual({ 'hina-khan': 'heena-khan', 'heena-asif-khan': 'heena-khan', 'rahul-suresh-jadhav': 'rahul-jadhav' });
   });
 
   it('has every generated portrait derivative on disk', () => {
@@ -344,7 +344,7 @@ describe('seo', () => {
     expect(ld.legalName).toBe(company.legalName);
     expect(ld.address['@type']).toBe('PostalAddress');
     expect(ld.address.postalCode).toBe('400069');
-    expect(ld.founder.map((f) => f.name)).toEqual(['Hina Khan', 'Rahul Jadhav']);
+    expect(ld.founder.map((f) => f.name)).toEqual(['Heena Khan', 'Rahul Jadhav']);
     expect(ld.founder.every((f) => f['@type'] === 'Person')).toBe(true);
     expect(ld).not.toHaveProperty('telephone');
     expect(ld).not.toHaveProperty('email');

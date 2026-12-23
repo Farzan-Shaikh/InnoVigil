@@ -25,7 +25,7 @@ export default defineConfig([
     rules: { 'react-hooks/immutability': 'off' },
   },
   {
-    files: ['scripts/**/*.{js,mjs}', 'tests/**/*.{js,mjs}', '*.config.js'],
+    files: ['api/**/*.js', 'server/**/*.js', 'scripts/**/*.{js,mjs}', 'tests/**/*.{js,mjs}', '*.config.js'],
     extends: [js.configs.recommended],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
   },

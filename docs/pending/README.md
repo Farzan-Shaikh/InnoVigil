@@ -16,6 +16,8 @@ This folder holds business information that must not be published yet. Nothing i
 
 Both files use the entry shape of the matching site module, with every unconfirmed field set to `null`, `false` or an empty list, so an approved entry can be copied across without reshaping.
 
+The client has since confirmed all ten names for the homepage section "Our Technology Partners" (`src/content/technologyPartners.js`, sources in `docs/PARTNER_LOGOS.md`). This folder still tracks the separate, disabled brand section, which states a specific relationship for each brand.
+
 ## Publishing an entry
 
 1. The client supplies what the file's `requiredBeforePublication` list asks for: relationship or evidence, written permission, attribution and their approval.

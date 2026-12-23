@@ -1,9 +1,9 @@
 // Founders and directors.
 // Source: references/founders.txt. Biographies are verbatim apart from typography.
 // Display names and fragment ids come from ./founders.js (client correction:
-// "Hina Khan" and "Rahul Jadhav", even where the source spells them differently).
+// "Heena Khan" and "Rahul Jadhav", even where the source spells them differently).
 //
-// Portrait mapping is PROVISIONAL. founder-portrait-02 → Hina Khan and
+// Portrait mapping is PROVISIONAL. founder-portrait-02 → Heena Khan and
 // founder-portrait-01 → Rahul Jadhav, inferred only from the pronouns in the
 // supplied biographies. It must stay `mappingConfirmed: false` until the
 // client confirms it (publication checklist: portrait-mapping).
@@ -26,10 +26,10 @@ const portraitAlt = (name) => `Portrait of ${name}, Founder and Director of Inno
 
 export const leaders = [
   {
-    ...FOUNDER_IDS.hina,
-    name: FOUNDER_NAMES.hina,
+    ...FOUNDER_IDS.heena,
+    name: FOUNDER_NAMES.heena,
     // One line: the short names never need a forced break.
-    nameLines: [FOUNDER_NAMES.hina],
+    nameLines: [FOUNDER_NAMES.heena],
     role: 'Founder & Director',
     department: 'Operations, Sales & Business Development',
     focus: ['Operational excellence', 'Strategic partnerships', 'Market expansion', 'Sustainable growth'],
@@ -44,7 +44,7 @@ export const leaders = [
       base: '/images/leadership/founder-portrait-02',
       width: 1199,
       height: 1312,
-      alt: portraitAlt(FOUNDER_NAMES.hina),
+      alt: portraitAlt(FOUNDER_NAMES.heena),
       objectPosition: '54% 0%',
       mobileObjectPosition: '52% 0%',
     },
@@ -79,5 +79,5 @@ export const leaders = [
 /** Old fragment ids mapped to the current ones (external links to /leadership#<old-id>). */
 export const leaderAnchorAliases = Object.fromEntries(leaders.flatMap((l) => (l.legacyIds || []).map((old) => [old, l.id])));
 
-/** "Hina Khan and Rahul Jadhav", in page order. */
+/** "Heena Khan and Rahul Jadhav", in page order. */
 export const founderNamesText = leaders.map((l) => l.name).join(' and ');

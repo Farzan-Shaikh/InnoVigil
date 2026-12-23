@@ -9,8 +9,6 @@ export const publication = {
   flags: {
     // CIN and incorporation date stay hidden until verified against the Certificate of Incorporation.
     showRegistrationParticulars: false,
-    // Enquiry form submits only when an endpoint is configured; otherwise the form must not pretend to send.
-    enquiryEndpoint: import.meta.env.VITE_ENQUIRY_ENDPOINT || null,
     // 'colour' shows the portraits as supplied (cropping only). 'mono' applies a
     // reversible greyscale filter in CSS; the image files keep full colour either way.
     portraitTreatment: 'colour',
@@ -19,7 +17,7 @@ export const publication = {
     {
       id: 'portrait-mapping',
       area: 'Leadership',
-      item: 'Confirm which portrait shows which founder. Provisional: founder-portrait-02 is Hina Khan and founder-portrait-01 is Rahul Jadhav, inferred only from the pronouns in the biographies.',
+      item: 'Confirm which portrait shows which founder. Provisional: founder-portrait-02 is Heena Khan and founder-portrait-01 is Rahul Jadhav, inferred only from the pronouns in the biographies.',
       source: 'references/founders.txt; references/founder-portrait-01.webp; references/founder-portrait-02.webp',
       status: 'pending',
     },
@@ -40,7 +38,7 @@ export const publication = {
     {
       id: 'founder-roles',
       area: 'Leadership',
-      item: 'Confirm names, titles (Founder & Director) and departmental responsibilities for each founder. The site shows the display names Hina Khan and Rahul Jadhav (client correction); the registration record keeps the spelling in the profile.',
+      item: 'Confirm names, titles (Founder & Director) and departmental responsibilities for each founder. The site shows the display names Heena Khan and Rahul Jadhav (client correction); the registration record keeps the spelling in the profile.',
       source: 'references/founders.txt',
       status: 'pending',
     },
@@ -173,8 +171,8 @@ export const publication = {
     {
       id: 'enquiry-service',
       area: 'Forms',
-      item: 'Choose and configure the enquiry submission service (VITE_ENQUIRY_ENDPOINT): who receives enquiries, where they are stored and the privacy notice shown on the form.',
-      source: 'src/content/publication.js (flags.enquiryEndpoint)',
+      item: 'Enquiries are emailed through Resend. Before launch: verify the sending domain, set the client’s sender and recipient addresses in Vercel, and agree the privacy notice shown on the form.',
+      source: 'docs/ENQUIRY_EMAIL.md',
       status: 'pending',
     },
     {

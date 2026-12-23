@@ -40,6 +40,8 @@ async function allText(page) {
 for (const route of ROUTES) {
   test(`no unverified claims on ${route.path}`, async ({ page }) => {
     await open(page, route.path);
+    // The partner names are client-confirmed for the partners section on Home, and only there.
+    await page.evaluate(() => document.querySelector('[data-section="technology-partners"]')?.remove());
     // textContent also covers collapsed accordion panels, sr-only text and JSON-LD.
     const text = await allText(page);
     const hits = FORBIDDEN.filter(([, re]) => re.test(text)).map(([name, re]) => {

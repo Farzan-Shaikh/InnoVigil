@@ -1,5 +1,21 @@
 # QA report: InnoVigil Technologies website
 
+## Enquiry email through Resend, 23 December 2026
+
+| Check                             | Result                                                                                                   |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| ESLint, production build          | 0 problems; succeeds                                                                                     |
+| Vitest                            | 367 of 367 pass, 47 of them for the function and its configuration (real Resend SDK, fake network)       |
+| Playwright, `chromium`            | 355 of 355 pass, including `enquiry.spec.js` on phone and desktop sizes                                  |
+| Playwright, `webgl`               | 9 of 9 pass                                                                                              |
+| `vercel dev` (CLI 62.7.0)         | Function, pages and Vite modules answer correctly, against a local stand-in for Resend                   |
+
+A real test enquiry sent from the local site arrived in Gmail. The confirmation panel and the email layout with the attached logo came after that test, and were checked in Chromium only.
+
+Not verified: a Vercel deployment, the new email layout in Gmail and Outlook themselves, and WebKit and Firefox.
+
+---
+
 ## Final refinement round (client delivery), 20 December 2026
 
 Production build (`npm run build`, Vite 8.4.1) served by `vite preview` on :4173. The baseline is the build before this round (`.research/final-round/build-before`), measured on the same machine on the same day. Nothing was committed, pushed or deployed.
@@ -115,7 +131,7 @@ New regression specs:
 - **Physical phones and tablets.**
 - **Other GPUs.** Discrete GPUs, Apple and mobile GPUs were not tested.
 - **Screen readers.** Only automated accessibility checks ran.
-- **Live enquiries.** The endpoint is still not configured.
+- **Live enquiries.** The endpoint is still not configured. (Later: the form now sends through Resend, and `enquiry-configured.spec.js` became `enquiry.spec.js`. See `docs/ENQUIRY_EMAIL.md`.)
 
 ---
 
@@ -179,7 +195,7 @@ Setup: CCTV open, the Access control header scrolled to about a third of the vie
 ### What changed
 
 - **Typography:** Manrope Variable for headings and Inter Variable for text, Latin subsets only, preloaded, with metric-matched fallbacks. Display type no longer uses the uppercase transform. Archivo and IBM Plex Mono are removed (`docs/PHASE2_DIRECTION.md` §3).
-- **Founder names:** Hina Khan and Rahul Jadhav wherever a name is rendered (Home, About, Leadership, page description, alt text, JSON-LD), from `src/content/founders.js`. Old `/leadership#…` links resolve to the new ids.
+- **Founder names:** Heena Khan and Rahul Jadhav wherever a name is rendered (Home, About, Leadership, page description, alt text, JSON-LD), from `src/content/founders.js`. Old `/leadership#…` links resolve to the new ids.
 - **Navigation:** a Home link with a small house icon, once in the header and first in the mobile menu, with `aria-current` on the active route.
 - **Arrows:** every decorative arrow is gone. Secondary links are underlined text links, and buttons have centred labels. The plus/minus, the select indicator and the menu and close marks stay.
 - **Solutions accordion:** see above.

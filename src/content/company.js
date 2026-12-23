@@ -50,7 +50,7 @@ export const company = {
   background: [
     `${summary} ` +
       'It brings surveillance, access control, fire and life safety, intrusion detection, networking and AI-based analytics together as one coordinated system.',
-    `The company was founded by ${FOUNDER_NAMES.hina} and ${FOUNDER_NAMES.rahul}. ` +
+    `The company was founded by ${FOUNDER_NAMES.heena} and ${FOUNDER_NAMES.rahul}. ` +
       'Between them, their personal experience covers the electronic security and surveillance industry since 2009, as well as construction, finance and banking.',
   ],
 

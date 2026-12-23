@@ -1,14 +1,14 @@
-// Founder names (client correction): exactly "Hina Khan" and "Rahul Jadhav" in
-// every rendered place (text, alt text, labels, metadata, JSON-LD), Hina first,
+// Founder names (client correction): exactly "Heena Khan" and "Rahul Jadhav" in
+// every rendered place (text, alt text, labels, metadata, JSON-LD), Heena first,
 // roles kept separate, the earlier spellings nowhere on a page, and old
 // /leadership#… links still landing on the right founder.
 import { test, expect } from '@playwright/test';
 import { ROUTES, open } from './helpers.js';
 
-const NAMES = ['Hina Khan', 'Rahul Jadhav'];
-const IDS = ['hina-khan', 'rahul-jadhav'];
+const NAMES = ['Heena Khan', 'Rahul Jadhav'];
+const IDS = ['heena-khan', 'rahul-jadhav'];
 // The earlier spellings (and fragments of them) must never be rendered.
-const OLD = /\b(?:heena|asif|suresh)\b|heena-asif|rahul-suresh/i;
+const OLD = /\b(?:hina|asif|suresh)\b|heena-asif|rahul-suresh/i;
 
 /** Everything a visitor, a screen reader or a crawler can read, plus ids and link targets. */
 function readable() {
@@ -43,7 +43,7 @@ test.describe('founder names', () => {
     for (const name of NAMES) expect(body, `"${name}" not on Home`).not.toContain(name);
   });
 
-  test('Home JSON-LD lists the founders as Persons, Hina first', async ({ page }) => {
+  test('Home JSON-LD lists the founders as Persons, Heena first', async ({ page }) => {
     await open(page, '/');
     const data = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)));
     const org = data.find((d) => d['@type'] === 'Organization');
@@ -52,9 +52,9 @@ test.describe('founder names', () => {
 
   test('About: the company background and the Directors row use the display names', async ({ page }) => {
     await open(page, '/about');
-    await expect(page.locator('main')).toContainText('The company was founded by Hina Khan and Rahul Jadhav.');
+    await expect(page.locator('main')).toContainText('The company was founded by Heena Khan and Rahul Jadhav.');
     const row = page.locator('main dl div', { has: page.getByText('Directors', { exact: true }) });
-    await expect(row.locator('dd')).toHaveText('Hina Khan and Rahul Jadhav');
+    await expect(row.locator('dd')).toHaveText('Heena Khan and Rahul Jadhav');
   });
 
   test('Leadership: names, order, alt text, index links and the page description', async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe('founder names', () => {
     }
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      'Meet the founders and directors of InnoVigil Technologies, Hina Khan and Rahul Jadhav, and the experience each of them brings to the company.',
+      'Meet the founders and directors of InnoVigil Technologies, Heena Khan and Rahul Jadhav, and the experience each of them brings to the company.',
     );
   });
 
@@ -107,7 +107,8 @@ test.describe('founder names', () => {
   });
 
   for (const [old, current, name] of [
-    ['heena-asif-khan', 'hina-khan', 'Hina Khan'],
+    ['hina-khan', 'heena-khan', 'Heena Khan'],
+    ['heena-asif-khan', 'heena-khan', 'Heena Khan'],
     ['rahul-suresh-jadhav', 'rahul-jadhav', 'Rahul Jadhav'],
   ]) {
     test(`old link /leadership#${old} lands on ${name} and shows the current fragment`, async ({ page }) => {

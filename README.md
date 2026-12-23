@@ -2,7 +2,7 @@
 
 Corporate website for InnoVigil Technologies Private Limited (electronic security, surveillance and system integration, Mumbai).
 
-React 19 (JavaScript/JSX) · Vite 8 · Tailwind CSS 4 · React Router 7 · GSAP + ScrollTrigger · Lenis · three.js / React Three Fiber / Drei · Playwright · Vitest. No backend.
+React 19 (JavaScript/JSX) · Vite 8 · Tailwind CSS 4 · React Router 7 · GSAP + ScrollTrigger · Lenis · three.js / React Three Fiber / Drei · Playwright · Vitest. One serverless function (`api/enquiry.js`) emails the enquiry form through Resend; there is no other backend.
 
 > Content status: the company profile is a draft. Everything that needs client approval before publication is listed in [docs/PUBLICATION_CHECKLIST.md](docs/PUBLICATION_CHECKLIST.md) and `src/content/publication.js`.
 
@@ -15,7 +15,8 @@ React 19 (JavaScript/JSX) · Vite 8 · Tailwind CSS 4 · React Router 7 · GSAP 
 
 ```powershell
 npm install
-npm run dev            # http://localhost:5173
+npm run dev            # http://localhost:5173, without the enquiry function
+npm run dev:api        # http://localhost:3000, with it: submitting the form sends a real email
 ```
 
 Useful URL switches (development and production):
@@ -47,21 +48,6 @@ npm run screenshots                           # docs/screenshots/final-review/ca
 
 `npm run screenshots` never writes into the earlier evidence folders (`docs/screenshots/*.png`, `docs/screenshots/phase-2/`). Results of the last run are in [docs/QA_REPORT.md](docs/QA_REPORT.md).
 
-### Enquiry form with an endpoint (mock)
-
-`tests/e2e/enquiry-configured.spec.js` checks validation, sending, success and failure against a build that has an endpoint. Nothing leaves the browser: the endpoint is on the reserved `.invalid` domain and the spec intercepts every request to it. Without `QA_ENQUIRY_ENDPOINT` the spec is skipped (6 skipped tests in a normal `npm run test:e2e`).
-
-```powershell
-$env:VITE_ENQUIRY_ENDPOINT='https://enquiry.mock.invalid/submit'
-npx vite build --outDir .research/final-review/build-mock
-npx vite preview --outDir .research/final-review/build-mock --port 4181 --strictPort --bypass-lock
-# in a second terminal:
-$env:QA_BASE_URL='http://localhost:4181'; $env:QA_ENQUIRY_ENDPOINT='https://enquiry.mock.invalid/submit'
-npx playwright test tests/e2e/enquiry-configured.spec.js --project=chromium
-```
-
-`--bypass-lock` lets this preview run next to the one on :4173 (Vite 8 otherwise allows one preview per project). Run `Remove-Item Env:VITE_ENQUIRY_ENDPOINT` before the next `npm run build`, or the mock endpoint ends up in `dist/`. Against this build, the `contact.spec.js` test that expects a disabled form fails, as it should.
-
 ## Configuration
 
 Copy `.env.example` to `.env.local` and rebuild.
@@ -69,7 +55,7 @@ Copy `.env.example` to `.env.local` and rebuild.
 | Variable                | Purpose                                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_SITE_URL`         | Production origin. Enables canonical URLs, `og:url`, absolute `og:image` and the JSON-LD `url`.                           |
-| `VITE_ENQUIRY_ENDPOINT` | HTTPS endpoint that receives the enquiry form as a JSON `POST`. While unset, the form stays visibly disabled and says so. |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `ENQUIRY_TO_EMAIL` | Enquiry form email. Server only; see [docs/ENQUIRY_EMAIL.md](docs/ENQUIRY_EMAIL.md). |
 
 ### Search indexing
 
@@ -104,7 +90,7 @@ The site is a static single-page app: upload `dist/` to any static host or CDN. 
 Ready-made configuration:
 
 - **Netlify / Cloudflare Pages:** `public/_redirects` (copied into `dist/`).
-- **Vercel:** `vercel.json`.
+- **Vercel:** `vercel.json`. The enquiry form needs three environment variables: [docs/ENQUIRY_EMAIL.md](docs/ENQUIRY_EMAIL.md). On other hosts the form cannot send.
 - **Nginx:**
 
   ```nginx

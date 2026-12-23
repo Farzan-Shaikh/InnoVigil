@@ -115,14 +115,14 @@ export const contactPage = {
   form: {
     title: 'Tell us about your project',
     intro: 'A few details about the site and what needs protecting are enough to start.',
-    notConfigured:
-      'Online enquiries are not connected yet, so this form cannot send messages. The registered office address is listed on this page.',
-    disabledHint: 'Sending is not available yet.',
     sectorPlaceholder: 'Select a sector',
     interestsLegend: 'Areas of interest',
     sending: 'Sending…',
-    sent: 'Thank you. Your enquiry has been received.',
-    failed: 'Your enquiry could not be sent. Please try again later.',
+    sentTitle: 'Enquiry received.',
+    sentText: 'Thank you for reaching out to InnoVigil. Our team will get back to you shortly.',
+    sendAnother: 'Send another enquiry',
+    failed: 'We couldn’t submit your enquiry. Please try again.',
+    limited: 'Several enquiries were sent in a short time. Please try again in a few minutes.',
   },
 };
 

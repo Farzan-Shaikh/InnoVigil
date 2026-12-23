@@ -72,13 +72,14 @@ export const leaders = [{
 export const seo = { siteName, defaultTitle, titleTemplate, defaultDescription, routes: { '/': { title, description }, ... } };
 
 // publication.js
-export const publication = { flags: { showRegistrationParticulars: false, enquiryEndpoint: null }, checklist: [{ id, area, item, status }] };
+export const publication = { flags: { showRegistrationParticulars: false }, checklist: [{ id, area, item, status }] };
 ```
 
 Page display copy (headline line breaks, section titles) lives in `src/content/pages.js`.
 
 ## Runtime architecture
 
+- **Enquiry form.** `EnquiryForm.jsx` posts to the Vercel function `api/enquiry.js`, which emails the enquiry through Resend. Validation is shared (`src/lib/enquiry.js`). See `docs/ENQUIRY_EMAIL.md`.
 - **One WebGL context.** A fixed, full-viewport `<Canvas>` (`src/three/Stage.jsx`) sits behind all content and hosts the orbs, the CCTV camera and the 3D emblem. It never receives pointer events.
 - **Capability decision** (`src/three/StageHost.jsx`, `src/lib/device.js`): after the first paint the host probes WebGL. Hardware WebGL → the stage chunk and the camera model are requested in parallel. No WebGL, a software rasteriser (SwiftShader, llvmpipe), a context loss or any render error → `src/three/StaticStage.jsx` (still CSS orbs) and `html[data-stage-mode="static"]`, which also turns off the frosted blur. Text never waits for WebGL.
 - **DOM anchors.** Elements register with `useStageAnchor(id, ref, options)` (`src/three/anchors.js`). The camera and emblem read the anchor boxes every frame, convert them to world space and scale the object's bounding sphere to `fill` × the box, so framing follows the CSS layout at every breakpoint. Anchors can carry `mobile` overrides (pose, fill). On the home page the camera blends between the hero and statement anchors with scroll; anchors more than 1.7 viewport heights apart cut instead of travelling.

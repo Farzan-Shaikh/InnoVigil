@@ -6,6 +6,7 @@
   "description": "InnoVigil Technologies Private Limited — corporate website",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node --env-file=.env.local scripts/dev-api.mjs",
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint .",
@@ -47,6 +48,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.7",
+    "resend": "^6.51.0",
     "three": "^0.187.0"
   }
 }

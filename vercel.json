@@ -1,5 +1,6 @@
 {
-  "rewrites": [{ "source": "/((?!assets/|images/|models/|brand/|.*\\..*).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!api/|@|assets/|images/|models/|brand/|.*\\..*).*)", "destination": "/index.html" }],
+  "functions": { "api/enquiry.js": { "maxDuration": 15 } },
   "headers": [
     {
       "source": "/assets/(.*)",
